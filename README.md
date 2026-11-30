@@ -8,7 +8,7 @@ It is a Windows plugin for Lightroom Classic. Cull and do your basic edits in Li
 
 **[Download the latest release](https://github.com/Dasilbota/Zilar/releases/latest)** · Windows x64 · Lightroom Classic · [Install steps](#install)
 
-Zilar 0.9.0 is a beta.
+Zilar is a personal fork of [Spektrafilm-LrC-Exp](https://github.com/ainepadma/Spektrafilm-LrC-Exp), a test bench for film simulation inside Lightroom Classic: more films, black and white with development time, new functions and a different workflow. It is a beta, so feel free to test it.
 
 | Original | Fujifilm C200 |
 |---|---|
