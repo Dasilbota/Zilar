@@ -1,0 +1,141 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Zilar" Background="#232323" Foreground="#E4E4E4"
+        WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="12" TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" ToolTipService.IsEnabled="False">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"
+                            CornerRadius="3" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Border BorderBrush="#525252" BorderThickness="1" TextElement.Foreground="{StaticResource Text}"
+            TextElement.FontFamily="Segoe UI, Microsoft YaHei UI" TextElement.FontSize="12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="37"/><RowDefinition Height="*"/><RowDefinition Height="83"/><RowDefinition Height="44"/>
+            </Grid.RowDefinitions>
+            <Border Name="TitleBar" Background="#222222" BorderBrush="#161616" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Name="Minimize" Style="{StaticResource TitleButton}" Content="−" ToolTip="Minimize" AutomationProperties.Name="Minimize"/>
+                        <Button Name="Maximize" Style="{StaticResource TitleButton}" Content="□" ToolTip="Maximize or restore" AutomationProperties.Name="Maximize or restore"/>
+                        <Button Name="Close" Style="{StaticResource TitleButton}" Content="×" ToolTip="Close workspace" AutomationProperties.Name="Close workspace"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                        <Canvas Width="16" Height="16" Margin="0,0,7,0" SnapsToDevicePixels="False">
+                            <Path Data="M 8,0 L 8,16 L 0,8 Z" Fill="#C9CCD0"/>
+                            <Path Data="M 8,0 L 16,8 L 8,16 Z" Fill="#8C9096"/>
+                        </Canvas>
+                        <TextBlock Text="Zilar" Foreground="#E4E4E4" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock Text="0.9.0 beta" Foreground="#A2A2A2" FontSize="12" Margin="8,1,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="300"/><ColumnDefinition Width="4"/>
+                    <ColumnDefinition Name="RailWidth" Width="342" MinWidth="265" MaxWidth="550"/></Grid.ColumnDefinitions>
+                <Grid Background="#262626">
+                    <Grid.RowDefinitions><RowDefinition Height="33"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel Background="#2B2B2B" LastChildFill="True">
+                        <TextBlock DockPanel.Dock="Right" Name="Position" Foreground="#B8B8B8" Margin="8,0,12,0"/>
+                        <TextBlock Name="FileName" Text="Photo preview" Foreground="#E4E4E4" FontWeight="SemiBold" Margin="12,0,6,0" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <Border Name="Stage" Grid.Row="1" Background="#1C1C1C" ClipToBounds="True" Padding="12">
+                        <Grid>
+                            <Image Name="Preview" HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Fill"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <Grid Name="ReferenceLayer" Background="#1C1C1C" Visibility="Collapsed" IsHitTestVisible="False">
+                                <Image Name="ReferenceImage" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Grid>
+                            <Border Name="ReferenceLine" Width="1" HorizontalAlignment="Left" Background="White"
+                                    Visibility="Collapsed" IsHitTestVisible="False"/>
+                            <TextBlock Name="Empty" Text="Select photos in Lightroom Classic" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" Foreground="#A2A2A2"/>
+                            <Button Name="Previous" Style="{StaticResource StageArrow}" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Previous photo (←)"><Button.Content><Path Data="M11,1 L2,16 L11,31" Stroke="White" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="32"/></Button.Content></Button>
+                            <Button Name="Next" Style="{StaticResource StageArrow}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Next photo (→)"><Button.Content><Path Data="M2,1 L11,16 L2,31" Stroke="White" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="32"/></Button.Content></Button>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Row="2" Background="#2B2B2B" Padding="8,6">
+                        <StackPanel>
+                            <WrapPanel>
+                                <Border BorderBrush="#555555" BorderThickness="1" CornerRadius="3" Margin="0,0,24,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Button Name="Fit" Content="Fit" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Fit to window"/><Button Name="Zoom50" Content="50%" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Half size: processed at full resolution, shown at 50%"/><Button Name="Loupe" Content="100%" Style="{StaticResource SegButton}" BorderThickness="0" ToolTip="Full-size crop"/></StackPanel></Border>
+                                <Border BorderBrush="#555555" BorderThickness="1" CornerRadius="3" Margin="0,0,24,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Button Name="After" Content="Result" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0"/><Button Name="Before" Content="Original" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Photo after LrC basic adjustments"/><Button Name="Split" Content="Split" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0"/><Button Name="Pin" Content="A/B compare" Style="{StaticResource SegButton}" BorderThickness="0" ToolTip="Fix the current result as A, then change the film, paper or settings to compare it with B. Works in the Result view at Fit, with Scopes and masks off." IsEnabled="False"/></StackPanel></Border>
+                                <Button Name="Histogram" Content="Scopes" Style="{StaticResource ToolButton}" Margin="0,0,24,0" ToolTip="Histogram and waveform of the photo you are viewing"/>
+                                <Button Name="Refresh" Content="Refresh preview" Style="{StaticResource ToolButton}" Margin="0"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <GridSplitter Grid.Column="1" Width="4" Background="#202020" HorizontalAlignment="Stretch" ResizeDirection="Columns"/>
+                <Border Grid.Column="2" Background="#323232">
+                  <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <!-- Always-visible line with the film and paper of this photo; click opens Film and paper. -->
+                    <Border Name="StockBar" Grid.Row="0" Height="34" Background="#2A2A2A" BorderBrush="#444444" BorderThickness="0,0,0,1" Padding="12,0" Cursor="Hand"
+                            ToolTip="Open Film and paper. Click again to go back to where you were.">
+                        <TextBlock Name="StockBarText" VerticalAlignment="Center" FontSize="13" Foreground="#E4E4E4" TextTrimming="CharacterEllipsis"/>
+                    </Border>
+                    <StackPanel Name="ResetHost" Grid.Row="1" Background="#323232" Focusable="False"/>
+                    <ScrollViewer Grid.Row="2" Name="RailScroll" Focusable="False" FocusVisualStyle="{x:Null}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Name="Rail">
+                            <Border Name="HistogramPanel" Visibility="Collapsed" Background="#272727" Padding="10,6">
+                                <StackPanel>
+                                    <DockPanel LastChildFill="False" Margin="0,0,0,4">
+                                        <Button Name="ScopeHist" Content="Histogram" DockPanel.Dock="Left" Margin="0,0,3,0" ToolTip="How many pixels there are at each brightness"/>
+                                        <Button Name="ScopeWave" Content="Waveform" DockPanel.Dock="Left" Margin="0" ToolTip="Brightness (0 to 100) against the position in the photo, left to right: shows where the dark and bright parts are"/>
+                                        <Button Name="HistLuma" Content="Luma" DockPanel.Dock="Right" Margin="3,0,0,0" ToolTip="Brightness only: shows whether the photo touches black or white"/>
+                                        <Button Name="HistRgb" Content="RGB" DockPanel.Dock="Right" Margin="0" ToolTip="Red, green and blue: shows when one colour clips (histogram: grey where all three overlap; waveform: the three side by side)"/>
+                                    </DockPanel>
+                                    <Image Name="Chart" Stretch="Uniform" MaxHeight="260" RenderOptions.BitmapScalingMode="HighQuality" ToolTip="Left edge = pure black (0), right edge = pure white (100). Film with paper rarely reaches either end, and that is normal. A small triangle in a top corner lights up only when pixels really sit on pure black (left) or pure white (right): light = exposure (brightness, or all three colours), coloured = a single colour channel in a larger area. Faint = nothing clipped. Double-click: widen the panel to this picture's largest size (again: back)."/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Margin="12,0">
+                                <StackPanel Name="CompareTools" Visibility="Collapsed" Margin="0,6">
+                                    <TextBlock Text="Left A · pinned result    Right B · current recipe"/>
+                                    <Slider Name="ComparePosition" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
+                                </StackPanel>
+                                <DockPanel Name="DividerRow" Visibility="Collapsed">
+                                    <TextBlock DockPanel.Dock="Left" Text="Split position" Margin="0,0,12,0"/>
+                                    <Slider Name="Divider" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
+                                </DockPanel>
+                                <Grid Name="RoiRow" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="Center X" Margin="0,0,7,0"/><Slider Name="RoiX" Grid.Column="1" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
+                                    <TextBlock Text="Y" Grid.Column="2" Margin="10,0,7,0"/><Slider Name="RoiY" Grid.Column="3" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="2" Height="1" VerticalAlignment="Top" Background="#444444" IsHitTestVisible="False"/>
+                    <!-- Export lives at the foot of the panel, on the row of the toolbar. -->
+                    <Border Grid.Row="3" Background="#323232" BorderBrush="#444444" BorderThickness="0,1,0,0" Padding="8,6,8,5">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Button Name="Stop" Grid.Column="0" Content="Stop after this item" Margin="0,0,6,0" IsEnabled="False" Visibility="Collapsed"/>
+                            <Button Name="Export" Grid.Column="1" Content="Develop and export" Style="{StaticResource ExportButton}"
+                                    FontWeight="SemiBold" IsEnabled="False"/>
+                        </Grid>
+                    </Border>
+                  </Grid>
+                </Border>
+            </Grid>
+            <Border Grid.Row="2" Background="#232323" BorderBrush="#444444" BorderThickness="0,1,0,1" Padding="8,4">
+                <DockPanel>
+                    <Button Name="BackPage" Padding="0" DockPanel.Dock="Left" Width="23" ToolTip="Previous thumbnails page"><Button.Content><Path Data="M6,0 L0,4 L6,8 Z" Fill="{StaticResource Text}" Stretch="Uniform" Width="6" Height="8" SnapsToDevicePixels="True" UseLayoutRounding="True"/></Button.Content></Button>
+                    <Button Name="NextPage" Padding="0" DockPanel.Dock="Right" Width="23" ToolTip="Next thumbnails page"><Button.Content><Path Data="M0,0 L6,4 L0,8 Z" Fill="{StaticResource Text}" Stretch="Uniform" Width="6" Height="8" SnapsToDevicePixels="True" UseLayoutRounding="True"/></Button.Content></Button>
+                    <ScrollViewer Name="FilmstripScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="4,0">
+                        <StackPanel Name="Filmstrip" Orientation="Horizontal"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="3" Background="#222222" Padding="11,6">
+                <DockPanel LastChildFill="False">
+                    <TextBlock Name="Status" DockPanel.Dock="Left" Text="Reading photo…" TextTrimming="CharacterEllipsis" Foreground="#B7B7B7" Margin="0,0,6,0"/>
+                    <TextBlock Name="StatusInfo" DockPanel.Dock="Left" Foreground="#7A7A7A" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

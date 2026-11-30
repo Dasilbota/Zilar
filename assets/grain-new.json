@@ -1,0 +1,1442 @@
+{
+ "fujifilm_c200": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "fujifilm_pro_400h": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "fujifilm_provia_100f": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   8.0,
+   8.0,
+   8.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "fujifilm_velvia_100": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   8.0,
+   8.0,
+   8.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "fujifilm_xtra_400": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_doublex": {
+  "blur": 0.89,
+  "bw": true,
+  "cloud": 2.0,
+  "density_min": [
+   0.01,
+   0.01,
+   0.01
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   14.0,
+   14.0,
+   14.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_ektachrome_100": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   8.0,
+   8.0,
+   8.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_ektar_100": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_gold_200": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   5.0,
+   5.0,
+   5.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_kodachrome_64": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   10.0,
+   10.0,
+   10.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_portra_160": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.5,
+   3.5,
+   3.5
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_portra_400": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.5,
+   4.5,
+   4.5
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_portra_800": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   6.0,
+   6.0,
+   6.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_portra_800_push1": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   7.0,
+   7.0,
+   7.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_portra_800_push2": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   9.0,
+   9.0,
+   9.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_trix": {
+  "blur": 0.89,
+  "bw": true,
+  "cloud": 2.0,
+  "density_min": [
+   0.003,
+   0.003,
+   0.003
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   44.0,
+   44.0,
+   44.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_ultramax_400": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   6.0,
+   6.0,
+   6.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_verita_200d": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   6.0,
+   8.0,
+   10.0
+  ],
+  "sublayers": [
+   1.0,
+   0.5,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_vision3_200t": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.12
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   7.0,
+   8.0,
+   17.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_vision3_250d": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.1,
+   0.11,
+   0.12
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   10.0,
+   11.0,
+   18.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.94,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_vision3_500t": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.12,
+   0.1,
+   0.35
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   9.0,
+   13.0,
+   30.0
+  ],
+  "sublayers": [
+   1.0,
+   0.3,
+   0.25
+  ],
+  "uniformity": [
+   0.93,
+   0.97,
+   0.99
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "kodak_vision3_50d": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   7.0,
+   7.0,
+   12.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.95,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_agfa_portrait_xps_160": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.5,
+   3.5,
+   3.5
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_64t_type_ii": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   10.0,
+   10.0,
+   10.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_eterna_250": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.5,
+   5.5,
+   7.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_eterna_250d": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.5,
+   5.5,
+   7.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_eterna_400": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.7,
+   5.8,
+   7.4
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_eterna_vivid_160": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.5,
+   5.5,
+   7.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_eterna_vivid_250d": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.5,
+   5.5,
+   7.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_pro_160c": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.0,
+   3.0,
+   3.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_pro_160s": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   3.0,
+   3.0,
+   3.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_pro_800z": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   5.0,
+   5.0,
+   5.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_provia_400f": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   13.0,
+   13.0,
+   13.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_provia_400x": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   11.0,
+   11.0,
+   11.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_reala_ace": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_sensia_100": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   8.0,
+   8.0,
+   8.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_sensia_200": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   13.0,
+   13.0,
+   13.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_sensia_400": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   13.0,
+   13.0,
+   13.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_superia_1600": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   7.0,
+   7.0,
+   7.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_true_definition_400": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   5.0,
+   5.0,
+   5.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_fujifilm_velvia_100f": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": true,
+  "rms": [
+   8.0,
+   8.0,
+   8.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_kodak_exr_100t": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   5.0,
+   7.9,
+   10.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_kodak_portra_400nc": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.5,
+   4.5,
+   4.5
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_kodak_portra_400vc": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.5,
+   4.5,
+   4.5
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ },
+ "negs_konica_professional_160": {
+  "blur": 0.89,
+  "bw": false,
+  "cloud": 2.0,
+  "density_min": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "micro": [
+   0.2,
+   30.0
+  ],
+  "positive": false,
+  "rms": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "sublayers": [
+   1.0,
+   0.4,
+   0.25
+  ],
+  "uniformity": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "usm_amount": 1.5,
+  "usm_sigma": 0.7
+ }
+}
