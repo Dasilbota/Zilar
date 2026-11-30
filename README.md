@@ -2,13 +2,11 @@
 
 **Film simulation inside Lightroom Classic.**
 
-Zilar runs your photos through a **physical simulation of film**: the dye layers, the print paper, the glow around highlights, the grain. They come out looking shot on film, not filtered to look like it.
+Zilar is a personal fork of [Spektrafilm-LrC-Exp](https://github.com/ainepadma/Spektrafilm-LrC-Exp), a test bench for film simulation inside Lightroom Classic: more films, black and white with development time, new functions and a different workflow. It is a beta, so feel free to test it.
 
-It is a Windows plugin for Lightroom Classic. Cull and do your basic edits in Lightroom, then open the Zilar workspace to pick a film and a paper, check the details and export in batches. The simulation engine is [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato.
+Cull and do your basic edits in Lightroom, then open the Zilar workspace to pick a film and a paper, check the details and export in batches. The simulation engine is [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato.
 
 **[Download the latest release](https://github.com/Dasilbota/Zilar/releases/latest)** · Windows x64 · Lightroom Classic · [Install steps](#install)
-
-Zilar is a personal fork of [Spektrafilm-LrC-Exp](https://github.com/ainepadma/Spektrafilm-LrC-Exp), a test bench for film simulation inside Lightroom Classic: more films, black and white with development time, new functions and a different workflow. It is a beta, so feel free to test it.
 
 | Original | Fujifilm C200 |
 |---|---|
@@ -24,7 +22,7 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 
 **Films**
 - Colour negative, colour slide, cinema print film and **black and white** (Kodak Double-X 5222, Tri-X 7266 and Print Film 2302), all in one list with a film type filter.
-- **Development time** for black-and-white film (4 to 12 minutes): contrast rises as you develop longer.
+- **Development time** for Kodak Double-X 5222 and Kodak Print Film 2302: contrast rises as you develop longer. Tri-X 7266 has no development time.
 - The paper list follows the film you pick, and the film's recommended paper is chosen first.
 - Films from the [Negs](https://github.com/noahhaasis/negs) project appear in the list with an **N-** in front of the name.
 
@@ -32,7 +30,7 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 - One click gives the instant-film look: a film, a paper and a wide-bottom border together. One button for warm colour, one for black and white.
 
 **Before the film: Prep**
-- Exposure, highlights, shadows, contrast, lift, gain, colour boost, saturation and detail in midtones, shadows and highlights.
+- The Prep stage comes from [Negs](https://github.com/noahhaasis/negs): exposure, highlights, shadows, contrast, lift, gain, colour boost, saturation and midtone detail. Zilar adds **shadow detail** and **highlight detail**.
 - A view-only **Mask mode** shows where a detail adjustment acts.
 
 ![Prep with Mask mode on for Highlight detail: the photo is shown in black, and in grey only where the adjustment acts](docs/images/prep-mask.jpg)
@@ -67,6 +65,10 @@ The [guide](docs/GUIDE.md) covers each feature in detail.
 4. Open the window through **File → Plug-in Extras → Zilar · Film Simulation**.
 
 The first export may take longer while the engine compiles its kernels; the setup script can do this ahead of time. The workspace uses Windows PowerShell 5.1 and WPF, which come with Windows.
+
+### A word about speed
+
+Zilar is not the fastest film simulator around, and film people are patient anyway. While you drag a slider you get a quick preview, and the full-quality one follows when you let go. The first export of a session takes longer while the engine warms up.
 
 ## License
 
