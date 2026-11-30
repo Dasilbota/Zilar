@@ -166,7 +166,7 @@ function Get-FieldTips {
         edge = 'Length of the long edge of the exported file, in pixels. 0 = keep the original size.'
         nameTemplate = 'File name pattern. {name} original name, {film} film, {paper} paper, {date} date.'
         collision = 'What to do when a file with the same name already exists: add a suffix, skip the photo, or overwrite the old file.'
-        folder = 'Folder where exported files are saved. Type the path or use Browse folders.'
+        folder = 'Folder where exported files are saved. Type the path or click Browse folders to choose it in a Windows folder window.'
     }
     foreach ($prefix in 'cd','pd') {
         $where = if ($prefix -eq 'cd') { 'on the camera lens' } else { 'at the enlarger' }

@@ -1234,37 +1234,78 @@ function Add-OutputSections($Rail) {
     $script:ResultsBody=New-WorkspaceSection $Rail 'Export log' $false
     $script:ResultsText=Add-PanelText $script:ResultsBody 'No records yet.'
 }
-function Add-FolderBrowser($Panel) {
-    $script:FolderPane=New-Object Windows.Controls.StackPanel
-    [void](Add-PanelButton $Panel 'Browse folders…' {
-        if ($script:FolderPane.Visibility -eq 'Visible') { $script:FolderPane.Visibility='Collapsed'; return }
-        $script:FolderPane.Visibility='Visible'
-        $path=$script:FolderEditor.Text
-        if (![IO.Directory]::Exists($path)) { $path=Split-Path -Parent $PSScriptRoot }
-        Show-Folder $path
-    })
-    $script:FolderPane.Visibility='Collapsed';[void]$Panel.Children.Add($script:FolderPane)
-    $script:FolderCaption=Add-PanelText $script:FolderPane ''
-    $row=New-Object Windows.Controls.WrapPanel;[void]$script:FolderPane.Children.Add($row)
-    [void](Add-PanelButton $row 'Up one level' {
-        $parent=[IO.Directory]::GetParent($script:FolderPath)
-        if ($parent) { Show-Folder $parent.FullName } else { Show-Folder '' }
-    })
-    [void](Add-PanelButton $row 'Use this folder' {
-        if ($script:FolderPath) { $script:FolderEditor.Text=$script:FolderPath;Send-Edit export folder $script:FolderPath;$script:FolderPane.Visibility='Collapsed' }
-    })
-    $scroll=New-Object Windows.Controls.ScrollViewer;$scroll.MaxHeight=150;$scroll.VerticalScrollBarVisibility='Auto'
-    $script:FolderList=New-Object Windows.Controls.StackPanel;$scroll.Content=$script:FolderList;[void]$script:FolderPane.Children.Add($scroll)
-}
-function Show-Folder([string]$Path) {
-    try {
-        $folders=if (!$Path) { [IO.Directory]::GetLogicalDrives() } else { [IO.Directory]::EnumerateDirectories($Path) }
-        $script:FolderList.Children.Clear()
-        foreach ($directory in ($folders | Sort-Object)) {
-            $name=[IO.Path]::GetFileName($directory)
-            $b=Add-PanelButton $script:FolderList $(if($name){$name}else{$directory}) {param($button,$e) Show-Folder $button.Tag}
-            $b.Tag=$directory;$b.HorizontalContentAlignment='Left'
+function Select-ExportFolder([string]$Start) {
+    # The standard Windows folder picker (the Explorer-style window). Compiled the first time it is used, so it adds nothing to start-up.
+    if (!('ZilarFolderPicker' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ZilarFolderPicker {
+    [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialogCom { }
+    [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItem {
+        void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
+        void GetParent(out IShellItem ppsi);
+        void GetDisplayName(uint sigdnName, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+        void GetAttributes(uint mask, out uint attribs);
+        void Compare(IShellItem psi, uint hint, out int order);
+    }
+    [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IFileDialog {
+        [PreserveSig] int Show(IntPtr parent);
+        void SetFileTypes(uint count, IntPtr types);
+        void SetFileTypeIndex(uint index);
+        void GetFileTypeIndex(out uint index);
+        void Advise(IntPtr events, out uint cookie);
+        void Unadvise(uint cookie);
+        void SetOptions(uint options);
+        void GetOptions(out uint options);
+        void SetDefaultFolder(IShellItem item);
+        void SetFolder(IShellItem item);
+        void GetFolder(out IShellItem item);
+        void GetCurrentSelection(out IShellItem item);
+        void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string name);
+        void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+        void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title);
+        void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string label);
+        void GetResult(out IShellItem item);
+    }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+    static extern void SHCreateItemFromParsingName(string path, IntPtr bindContext, ref Guid iid, out IShellItem item);
+    // Returns the chosen folder, or null when the window is cancelled.
+    public static string Pick(IntPtr owner, string title, string start) {
+        IFileDialog dialog = (IFileDialog)new FileOpenDialogCom();
+        uint options;
+        dialog.GetOptions(out options);
+        dialog.SetOptions(options | 0x20 | 0x40 | 0x800);   // folders only, file-system folders, the folder must exist
+        dialog.SetTitle(title);
+        if (!string.IsNullOrEmpty(start) && System.IO.Directory.Exists(start)) {
+            Guid iid = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe");
+            IShellItem item;
+            SHCreateItemFromParsingName(start, IntPtr.Zero, ref iid, out item);
+            dialog.SetFolder(item);
         }
-        $script:FolderPath=$Path;$script:FolderCaption.Text=$(if($Path){$Path}else{'Drives'})
-    } catch { Show-Notice $_.Exception.Message }
+        int result = dialog.Show(owner);
+        if (result == unchecked((int)0x800704C7)) return null;
+        if (result != 0) Marshal.ThrowExceptionForHR(result);
+        IShellItem chosen;
+        dialog.GetResult(out chosen);
+        string path;
+        chosen.GetDisplayName(0x80058000, out path);          // the file-system path
+        return path;
+    }
+}
+'@
+    }
+    $owner=(New-Object Windows.Interop.WindowInteropHelper $script:Window).Handle
+    return [ZilarFolderPicker]::Pick($owner,'Choose the export folder',$Start)
+}
+function Add-FolderBrowser($Panel) {
+    [void](Add-PanelButton $Panel 'Browse folders…' {
+        $start=$script:FolderEditor.Text
+        while ($start -and ![IO.Directory]::Exists($start)) { $start=Split-Path -Parent $start }
+        try { $picked=Select-ExportFolder $start } catch { Show-Notice ('Could not open the folder window: '+$_.Exception.Message);return }
+        if ($picked) { $script:FolderEditor.Text=$picked;Send-Edit export folder $picked }
+    })
 }
