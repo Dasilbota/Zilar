@@ -21,8 +21,8 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 ## What you get
 
 **Films**
-- Colour negative, colour slide, cinema print film and **black and white** (Kodak Double-X 5222, Tri-X 7266 and Print Film 2302), all in one list with a film type filter.
-- **Development time** for Kodak Double-X 5222 and Kodak Print Film 2302: contrast rises as you develop longer. Tri-X 7266 has no development time.
+- Colour negative, colour slide and **black and white** (Kodak Double-X 5222 and Tri-X 7266), with a film type filter. Print Film 2302 is the paper for black and white.
+- **Development time** for Kodak Double-X 5222 (4 to 12 minutes): contrast rises as you develop longer. Tri-X 7266 has no development time.
 - The paper list follows the film you pick, and the film's recommended paper is chosen first.
 - Films from the [Negs](https://github.com/noahhaasis/negs) project appear in the list with an **N-** in front of the name.
 
