@@ -16,7 +16,7 @@ Cull and do your basic edits in Lightroom, then open the Zilar workspace to pick
 
 ![The Zilar workspace: the photo on the left, film and paper selection and collapsible sections on the right, the filmstrip at the bottom](docs/images/workspace.jpg)
 
-Pick a film, pick a paper, drag a slider and watch the picture change. The photo is on the left, the filmstrip at the bottom, and everything else folds into the right-hand column.
+Pick a film and a paper, then shape the look: grain, halation, curves, frames. The preview follows every slider.
 
 ## What you get
 
