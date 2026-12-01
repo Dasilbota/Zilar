@@ -38,8 +38,11 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 **After the film**
 - Exposure, contrast, saturation and black and white points on the simulated result.
 - Curves (RGB, luma, per channel, plus four colour curves) and zone grading.
-- Grain, halation, antihalation layer, emulsion scatter and paper glare.
+- Halation, antihalation layer, emulsion scatter and paper glare.
+- **Grain** with more control than the original: strength, **measured grain** from real film data, and a **monochrome grain** option that removes the colour from the grain. Black-and-white films always have a single grain.
 - **Latitude** compares the film's response with the scene's range and suggests a correction.
+
+![Film grain at 100%, with Measured grain and Monochrome grain ticked](docs/images/grain.jpg)
 
 ![Curves: the curve list open on Hue vs Sat, with RGB, luma, red, green, blue and four colour curves](docs/images/curves.jpg)
 
