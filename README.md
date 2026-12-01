@@ -4,7 +4,7 @@
 
 Zilar is a personal fork of [Spektrafilm-LrC-Exp](https://github.com/ainepadma/Spektrafilm-LrC-Exp), a test bench for film simulation inside Lightroom Classic: more films, black and white with development time, new functions and a different workflow. It is a beta, so feel free to test it.
 
-Cull and do your basic edits in Lightroom, then open the Zilar workspace to pick a film and a paper, check the details and export in batches. The simulation engine is [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato.
+Cull and do your basic edits in Lightroom, then open the Zilar workspace to pick a film and a paper, check the details and export in batches. Changed something in Lightroom afterwards? Refresh preview brings the edit into Zilar. The simulation engine is [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato.
 
 **[Download the latest release](https://github.com/Dasilbota/Zilar/releases/latest)** · Windows x64 · Lightroom Classic · [Install steps](#install)
 
