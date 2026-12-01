@@ -22,7 +22,7 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 
 **Films**
 - Colour negative, colour slide and **black and white** (Kodak Double-X 5222 and Tri-X 7266), with a film type filter. Print Film 2302 is the paper for black and white.
-- **Development time** for Kodak Double-X 5222 (4 to 12 minutes): contrast rises as you develop longer. Tri-X 7266 has no development time.
+- **Development time** for Kodak Double-X 5222 (4 to 12 minutes): contrast rises as you develop longer.
 - The paper list follows the film you pick, and the film's recommended paper is chosen first.
 - Films from the [Negs](https://github.com/noahhaasis/negs) project appear in the list with an **N-** in front of the name.
 
@@ -31,9 +31,9 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 
 **Before the film: Prep**
 - The Prep stage comes from [Negs](https://github.com/noahhaasis/negs): exposure, highlights, shadows, contrast, lift, gain, colour boost, saturation and midtone detail. Zilar adds **shadow detail** and **highlight detail**.
-- A view-only **Mask mode** shows where a detail adjustment acts.
+- A view-only **mask mode** shows where a detail adjustment acts.
 
-![Prep with Mask mode on for Highlight detail: the photo is shown in black, and in grey only where the adjustment acts](docs/images/prep-mask.jpg)
+![Prep with mask mode on for Highlight detail: the photo is shown in black, and in grey only where the adjustment acts](docs/images/prep-mask.jpg)
 
 **After the film**
 - Exposure, contrast, saturation and black and white points on the simulated result.
@@ -41,13 +41,17 @@ Pick a film, pick a paper, drag a slider and watch the picture change. The photo
 - Grain, halation, antihalation layer, emulsion scatter and paper glare.
 - **Latitude** compares the film's response with the scene's range and suggests a correction.
 
+![Curves: the curve list open on Hue vs Sat, with RGB, luma, red, green, blue and four colour curves](docs/images/curves.jpg)
+
 **Frame and marks**
 - Paper border in several styles, film rebate (135, half frame, XPan and 120 gates), date back, custom text or PNG watermark and half-frame pairs.
 
 ![Frame and marks: paper border in the Instant wide bottom style on a black-and-white photo](docs/images/frame.jpg)
 
 **Check your work**
-- Histogram, scopes, 100% crop with a sliding split against the original, and **A/B compare** between two recipes.
+- Histogram and **waveform** (RGB or luma), 100% crop with a sliding split against the original, and **A/B compare** between two recipes.
+
+![The luma waveform at the top of the right-hand column, next to the photo it measures](docs/images/waveform.jpg)
 
 ![The RGB histogram at the top of the right-hand column](docs/images/histogram.jpg)
 
