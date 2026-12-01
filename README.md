@@ -38,11 +38,13 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 **After the film**
 - Exposure, contrast, saturation and black and white points on the simulated result.
 - Curves (RGB, luma, per channel, plus four colour curves) and zone grading.
-- Halation, antihalation layer, emulsion scatter and paper glare.
+- **Halation** with a mask mode that shows only the light it adds, plus antihalation layer, emulsion scatter and paper glare.
 - **More control over the grain:** strength, **measured grain** from real film data, and a **monochrome grain** option. Black-and-white films always have a single grain.
 - **Latitude** compares the film's response with the scene's range and suggests a correction.
 
 ![Curves: the curve list open on Hue vs Sat, with RGB, luma, red, green, blue and four colour curves](docs/images/curves.jpg)
+
+![Halation mask mode: the photo in black, with only the light that halation adds, in its own colour](docs/images/halation-mask.jpg)
 
 ![Film grain at 100%, with Measured grain and Monochrome grain ticked](docs/images/grain.jpg)
 
