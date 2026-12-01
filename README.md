@@ -21,7 +21,7 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 ## What you get
 
 **Films**
-- Colour negative, colour slide and **black and white** (Kodak Double-X 5222 and Tri-X 7266), with a film type filter. Print Film 2302 is the paper for black and white.
+- Colour negative, colour slide and black and white (Kodak Double-X 5222 and Tri-X 7266), with a film type filter. Print Film 2302 is the paper for black and white.
 - **Development time** for Kodak Double-X 5222 (4 to 12 minutes): contrast rises as you develop longer.
 - The paper list follows the film you pick, and the film's recommended paper is chosen first.
 - Films from the [Negs](https://github.com/noahhaasis/negs) project appear in the list with an **N-** in front of the name.
@@ -42,9 +42,9 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 - **Grain** with more control than the original: strength, **measured grain** from real film data, and a **monochrome grain** option that removes the colour from the grain. Black-and-white films always have a single grain.
 - **Latitude** compares the film's response with the scene's range and suggests a correction.
 
-![Film grain at 100%, with Measured grain and Monochrome grain ticked](docs/images/grain.jpg)
-
 ![Curves: the curve list open on Hue vs Sat, with RGB, luma, red, green, blue and four colour curves](docs/images/curves.jpg)
+
+![Film grain at 100%, with Measured grain and Monochrome grain ticked](docs/images/grain.jpg)
 
 **Frame and marks**
 - Paper border in several styles, film rebate (135, half frame, XPan and 120 gates), date back, custom text or PNG watermark and half-frame pairs.
@@ -61,8 +61,6 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 **Recipes and export**
 - Save a complete film recipe and apply it to one photo or to a selection. Each photo remembers its own settings.
 - Batch export with a queue: JPEG, PNG or TIFF, sRGB, Display P3 or ProPhoto RGB, output recipes and file name templates.
-
-The [guide](docs/GUIDE.md) covers each feature in detail.
 
 ## Install
 
