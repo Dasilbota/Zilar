@@ -22,25 +22,25 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 
 **Films**
 - Colour negative, colour slide and black and white (Kodak Double-X 5222 and Tri-X 7266), with a film type filter. Print Film 2302 is the paper for black and white.
-- **Development time** for Kodak Double-X 5222 (4 to 12 minutes): contrast rises as you develop longer.
+- Development time for Kodak Double-X 5222 (4 to 12 minutes): contrast rises as you develop longer.
 - The paper list follows the film you pick, and the film's recommended paper is chosen first.
-- Films from the [Negs](https://github.com/noahhaasis/negs) project appear in the list with an **N-** in front of the name.
+- Films from the [Negs](https://github.com/noahhaasis/negs) project appear in the list with an N- in front of the name.
 
 **Instant**
 - One click gives the instant-film look: a film, a paper and a wide-bottom border together. One button for warm colour, one for black and white.
 
 **Before the film: Prep**
-- The Prep stage comes from [Negs](https://github.com/noahhaasis/negs): exposure, highlights, shadows, contrast, lift, gain, colour boost, saturation and midtone detail. Zilar adds **shadow detail** and **highlight detail**.
-- A view-only **mask mode** shows where a detail adjustment acts.
+- The Prep stage comes from [Negs](https://github.com/noahhaasis/negs): exposure, highlights, shadows, contrast, lift, gain, colour boost, saturation and midtone detail. Zilar adds shadow detail and highlight detail.
+- A view-only mask mode shows where a detail adjustment acts.
 
 ![Prep with mask mode on for Highlight detail: the photo is shown in black, and in grey only where the adjustment acts](docs/images/prep-mask.jpg)
 
 **After the film**
 - Exposure, contrast, saturation and black and white points on the simulated result.
 - Curves (RGB, luma, per channel, plus four colour curves) and zone grading.
-- **Halation** with a mask mode that shows only the light it adds, plus antihalation layer, emulsion scatter and paper glare.
-- **More control over the grain:** strength, **measured grain** from real film data, and a **monochrome grain** option. Black-and-white films always have a single grain.
-- **Latitude** compares the film's response with the scene's range and suggests a correction.
+- Halation with a mask mode that shows only the light it adds, plus antihalation layer, emulsion scatter and paper glare.
+- More control over the grain: strength, measured grain from real film data, and a monochrome grain option. Black-and-white films always have a single grain.
+- Latitude compares the film's response with the scene's range and suggests a correction.
 
 ![Curves: the curve list open on Hue vs Sat, with RGB, luma, red, green, blue and four colour curves](docs/images/curves.jpg)
 
@@ -54,7 +54,7 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 ![Frame and marks: paper border in the Instant wide bottom style on a black-and-white photo](docs/images/frame.jpg)
 
 **Check your work**
-- Histogram and waveform (RGB or luma), 100% crop with a sliding split against the original, and **A/B compare** between two recipes.
+- Histogram and waveform (RGB or luma), 100% crop with a sliding split against the original, and A/B compare between two recipes.
 
 ![The RGB histogram at the top of the right-hand column](docs/images/histogram.jpg)
 
@@ -68,8 +68,8 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 
 1. Download the release package and extract it fully.
 2. Open the extracted `Zilar` folder and double-click `Install.bat`. The first installation needs an internet connection to download Python 3.13 and the rendering dependencies. If you need a proxy, run `.\scripts\setup.ps1 -Proxy http://127.0.0.1:PORT` in PowerShell instead.
-3. In Lightroom Classic, go to **File → Plug-in Manager**, click **Add** and choose `Zilar.lrplugin`. Keep it in place next to the `workspace`, `assets`, `bridge` and `.venv` folders.
-4. Open the window through **File → Plug-in Extras → Zilar · Film Simulation**.
+3. In Lightroom Classic, go to File → Plug-in Manager, click Add and choose `Zilar.lrplugin`. Keep it in place next to the `workspace`, `assets`, `bridge` and `.venv` folders.
+4. Open the window through File → Plug-in Extras → Zilar · Film Simulation.
 
 The first export may take longer while the engine compiles its kernels; the setup script can do this ahead of time. The workspace uses Windows PowerShell 5.1 and WPF, which come with Windows.
 
