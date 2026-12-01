@@ -54,11 +54,11 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 ![Frame and marks: paper border in the Instant wide bottom style on a black-and-white photo](docs/images/frame.jpg)
 
 **Check your work**
-- Histogram and **waveform** (RGB or luma), 100% crop with a sliding split against the original, and **A/B compare** between two recipes.
-
-![The luma waveform at the top of the right-hand column, next to the photo it measures](docs/images/waveform.jpg)
+- Histogram and waveform (RGB or luma), 100% crop with a sliding split against the original, and **A/B compare** between two recipes.
 
 ![The RGB histogram at the top of the right-hand column](docs/images/histogram.jpg)
+
+![The luma waveform at the top of the right-hand column, next to the photo it measures](docs/images/waveform.jpg)
 
 **Recipes and export**
 - Save a complete film recipe and apply it to one photo or to a selection. Each photo remembers its own settings.
