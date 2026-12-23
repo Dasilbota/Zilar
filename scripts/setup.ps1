@@ -64,7 +64,6 @@ try {
         [bool](Get-ChildItem -LiteralPath $offlineWheels -Filter 'spektrafilm-*.whl' -ErrorAction SilentlyContinue) -and
         (Test-Path -LiteralPath (Join-Path $offline "python-$version.nupkg"))
     if ($useOffline) {
-        Write-Host 'Offline folder found: nothing will be downloaded.'
         Copy-Item -LiteralPath (Join-Path $offline "python-$version.nupkg") -Destination (Join-Path $tools "python-$version.nupkg") -Force
     }
 

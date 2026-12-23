@@ -9,11 +9,7 @@ echo.
 echo "%~dp0" | findstr /i /c:".zip" >nul
 if not errorlevel 1 goto zipfolder
 if not exist "scripts\setup.ps1" goto nosetup
-if exist "%~dp0offline\wheels" (
-  echo Everything needed is in this folder: nothing will be downloaded.
-) else (
-  echo This downloads Python and the libraries for this copy. Internet is required.
-)
+if not exist "%~dp0offline\wheels" echo This copy has no offline folder, so it downloads Python and the libraries. Internet is required.
 echo It can take several minutes. Do not close this window.
 echo.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\setup.ps1" %*
