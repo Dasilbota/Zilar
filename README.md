@@ -67,7 +67,6 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 
 **Rendering engine**
 - The Rust engine renders on the graphics card (wgpu) or on the processor, and the panel lets you choose Automatic, GPU or CPU. It remembers the last film simulation, so repeating a render with the same film settings is quick.
-- Display P3 and ProPhoto RGB output, Cineon and the halation and Prep masks also run in the Rust engine.
 
 **Recipes and export**
 - Save a complete film recipe and apply it to one photo or to a selection. Each photo remembers its own settings.
