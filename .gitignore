@@ -5,3 +5,4 @@
 rust/
 rust-src/target/
 __pycache__/
+offline/

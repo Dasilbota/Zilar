@@ -28,6 +28,25 @@ jobs:
         working-directory: rust-src
         run: cargo build --release -p zilar-py --features precision-f64
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Collect Python and the libraries (so the installer needs no internet)
+        shell: pwsh
+        run: |
+          $version = '3.13.9'
+          $commit = '3bb2c2d2801ff68b92019cf1dbcbb133d60832bc'
+          New-Item -ItemType Directory -Force -Path offline\wheels | Out-Null
+          Invoke-WebRequest -UseBasicParsing -Uri "https://api.nuget.org/v3-flatcontainer/python/$version/python.$version.nupkg" -OutFile "offline\python-$version.nupkg"
+          if ((Get-FileHash "offline\python-$version.nupkg").Hash -ne 'EA7541C98F77B6F344460B88DB6E677573069979BCBF0BA18747CC2C125ABA25') { throw 'Python download failed its integrity check.' }
+          python -Im pip download --only-binary=:all: -r requirements.txt -d offline\wheels
+          if ($LASTEXITCODE -ne 0) { throw 'Downloading the libraries failed.' }
+          Invoke-WebRequest -UseBasicParsing -Uri "https://codeload.github.com/andreavolpato/spektrafilm/zip/$commit" -OutFile engine.zip
+          if ((Get-FileHash engine.zip).Hash -ne 'BDF61F4A9E657ACF0DE78275BBBB350968FC85D5679CB57286ABE0C633ED24C1') { throw 'Engine download failed its integrity check.' }
+          python -Im pip wheel --no-deps -w offline\wheels engine.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Preparing the engine failed.' }
+
       - name: Assemble the package
         shell: pwsh
         run: |
@@ -39,6 +58,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$pkg\rust" | Out-Null
           Copy-Item rust-src\target\release\zilar_rs.dll "$pkg\rust\zilar_rs.pyd"
           Copy-Item -Recurse rust-src\data "$pkg\rust\data"
+          Copy-Item -Recurse offline "$pkg\offline"
           Compress-Archive -Path $pkg -DestinationPath "dist\Zilar-$tag.zip"
           "TAG=$tag" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
@@ -47,6 +67,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh release delete $env:TAG --cleanup-tag --yes 2>$null
           $extra = @()
           if ($env:TAG -match 'beta|alpha|rc') { $extra += "--prerelease" }
           gh release create $env:TAG "dist\Zilar-$($env:TAG).zip" --title "Zilar $($env:TAG.TrimStart('v'))" --generate-notes @extra

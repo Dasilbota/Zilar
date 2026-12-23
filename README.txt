@@ -20,8 +20,8 @@ INSTALL
 1. Extract the WHOLE zip (right-click > Extract All). Do not run it from inside
    the zip. Put the "Zilar" folder somewhere permanent, for example C:\Zilar,
    and do not move it afterwards.
-2. Double-click "Install.bat" and wait for it to finish (internet required, can take
-   several minutes). At the end it prints the path of the plugin folder.
+2. Double-click "Install.bat" and wait for it to finish (no internet needed, can take
+   a few minutes). At the end it prints the path of the plugin folder.
    The package already contains the compiled Rust engine; nothing is compiled.
    - If Windows says "Windows protected your PC", click "More info" and then
      "Run anyway". If that option is missing: right-click the original zip >
