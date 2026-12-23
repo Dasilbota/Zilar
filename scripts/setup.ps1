@@ -57,17 +57,6 @@ try {
         Set-LocalEnvironment 'HTTP_PROXY' $Proxy
     }
 
-    # An 'offline' folder (made once by Make-offline-package.bat) holds everything this script would download.
-    $offline = Join-Path $root 'offline'
-    $offlineWheels = Join-Path $offline 'wheels'
-    $useOffline = (Test-Path -LiteralPath $offlineWheels) -and
-        [bool](Get-ChildItem -LiteralPath $offlineWheels -Filter 'spektrafilm-*.whl' -ErrorAction SilentlyContinue) -and
-        (Test-Path -LiteralPath (Join-Path $offline "python-$version.nupkg"))
-    if ($useOffline) {
-        Write-Host 'Offline folder found: nothing will be downloaded.'
-        Copy-Item -LiteralPath (Join-Path $offline "python-$version.nupkg") -Destination (Join-Path $tools "python-$version.nupkg") -Force
-    }
-
     if (-not (Test-Path -LiteralPath $interpreter)) {
         $package = Join-Path $tools "python-$version.nupkg"
         Get-Package "https://api.nuget.org/v3-flatcontainer/python/$version/python.$version.nupkg" $package 'EA7541C98F77B6F344460B88DB6E677573069979BCBF0BA18747CC2C125ABA25'
@@ -84,11 +73,6 @@ try {
         throw "Expected Python $version in $venv; found $actual."
     }
 
-    if ($useOffline) {
-        Invoke-Python $python @('-Im','pip','install','--no-index','--find-links',$offlineWheels,'-r',(Join-Path $root 'requirements.txt'))
-        $engineWheel = Get-ChildItem -LiteralPath $offlineWheels -Filter 'spektrafilm-*.whl' | Select-Object -First 1
-        Invoke-Python $python @('-Im','pip','install','--no-index','--no-deps','--force-reinstall',$engineWheel.FullName)
-    } else {
     Invoke-Python $python @('-Im','pip','install','-r',(Join-Path $root 'requirements.txt'))
     $sourceDigest = 'BDF61F4A9E657ACF0DE78275BBBB350968FC85D5679CB57286ABE0C633ED24C1'
     $provenance = Get-ChildItem "$venv\Lib\site-packages\spektrafilm-*.dist-info\direct_url.json" -ErrorAction SilentlyContinue
@@ -98,7 +82,6 @@ try {
         $sourceArchive = Join-Path $tools "spektrafilm-$commit.zip"
         Get-Package $sourceUrl $sourceArchive $sourceDigest
         Invoke-Python $python @('-Im','pip','install','--no-deps',$sourceArchive)
-    }
     }
     Invoke-Python $python @('-Ic','from spektrafilm import init_params, simulate')
     Write-Host 'Preparing the full-resolution CPU kernels...'

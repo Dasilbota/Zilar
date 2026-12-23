@@ -76,7 +76,7 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 ## Install
 
 1. Download the release package and extract it fully.
-2. Open the extracted `Zilar` folder and double-click `Install.bat`. The first installation needs an internet connection to download Python 3.13 and the rendering dependencies. If you need a proxy, run `.\scripts\setup.ps1 -Proxy http://127.0.0.1:PORT` in PowerShell instead. The release package already contains the compiled Rust engine, so there is nothing to compile. If it does not match the sources next to it, `Install.bat` builds it: that downloads Rust and the Microsoft C++ build tools, takes 15 to 30 minutes, and removes them again when it finishes.
+2. Open the extracted `Zilar` folder and double-click `Install.bat`. The first installation needs an internet connection to download Python 3.13 and the rendering dependencies. If you need a proxy, run `.\scripts\setup.ps1 -Proxy http://127.0.0.1:PORT` in PowerShell instead. The release package already contains the compiled Rust engine, so nothing is compiled on your computer.
 3. In Lightroom Classic, go to File → Plug-in Manager, click Add and choose `Zilar.lrplugin`. Keep it in place next to the `workspace`, `assets`, `bridge` and `.venv` folders.
 4. Open the window through File → Plug-in Extras → Zilar · Film Simulation.
 

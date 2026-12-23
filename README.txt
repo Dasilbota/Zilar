@@ -22,9 +22,7 @@ INSTALL
    and do not move it afterwards.
 2. Double-click "Install.bat" and wait for it to finish (internet required, can take
    several minutes). At the end it prints the path of the plugin folder.
-   The package contains the compiled Rust engine. If it does not match the sources
-   next to it, Install.bat builds it (15-30 minutes; it downloads Rust and the C++
-   build tools and removes them again).
+   The package already contains the compiled Rust engine; nothing is compiled.
    - If Windows says "Windows protected your PC", click "More info" and then
      "Run anyway". If that option is missing: right-click the original zip >
      Properties > tick "Unblock" > OK, then extract again.

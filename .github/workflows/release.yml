@@ -1,0 +1,52 @@
+name: Release
+
+# Builds the Rust engine on a Windows machine at GitHub and publishes the ready-to-use package.
+# Start it by pushing a version tag (for example v0.10.0-beta) or from the Actions tab (Run workflow).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag for the release (for example v0.10.0-beta)"
+        required: true
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the Rust engine
+        working-directory: rust-src
+        run: cargo build --release -p zilar-py --features precision-f64
+
+      - name: Assemble the package
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event.inputs.tag }}") { "${{ github.event.inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $pkg = "dist\Zilar"
+          New-Item -ItemType Directory -Force -Path $pkg | Out-Null
+          git archive HEAD | tar -x -C $pkg
+          Remove-Item -Recurse -Force "$pkg\.github", "$pkg\rust-src", "$pkg\tests" -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$pkg\rust" | Out-Null
+          Copy-Item rust-src\target\release\zilar_rs.dll "$pkg\rust\zilar_rs.pyd"
+          Copy-Item -Recurse rust-src\data "$pkg\rust\data"
+          Compress-Archive -Path $pkg -DestinationPath "dist\Zilar-$tag.zip"
+          "TAG=$tag" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $extra = @()
+          if ($env:TAG -match 'beta|alpha|rc') { $extra += "--prerelease" }
+          gh release create $env:TAG "dist\Zilar-$($env:TAG).zip" --title "Zilar $($env:TAG.TrimStart('v'))" --generate-notes @extra
