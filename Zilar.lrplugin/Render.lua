@@ -44,9 +44,10 @@ function Render.profiles(session)
     Worker.request(session, { "profiles", "--output", path, "--details" }, 60)
     local lists = { film = {}, paper = {} }
     for line in LrFileUtils.readFile(path):gmatch("[^\r\n]+") do
-        local kind,id,typ,channel,target,name,support,span=line:match("^([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]*)\t([^\t]+)\t([^\t]+)\t([^\t]*)$")
+        local kind,id,typ,channel,target,name,support,span,layer=line:match("^([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]*)\t([^\t]+)\t([^\t]+)\t([^\t]*)\t([^\t]*)$")
+        if not kind then kind,id,typ,channel,target,name,support,span=line:match("^([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]*)\t([^\t]+)\t([^\t]+)\t([^\t]*)$") end
         if lists[kind] then
-            local row={value=id,title=name,type=typ,channel=channel,targetPrint=target,support=support}
+            local row={value=id,title=name,type=typ,channel=channel,targetPrint=target,support=support,noAntihalation=(layer=="no")}
             local low,high,standard=(span or ""):match("^([%d%.]+),([%d%.]+),([%d%.]+)$")
             if low then row.devTimes={min=tonumber(low),max=tonumber(high),default=tonumber(standard)} end
             table.insert(lists[kind], row)

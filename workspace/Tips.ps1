@@ -9,6 +9,8 @@ function Get-FieldTips {
         prep_shadows = 'Lifts the dark areas (positive) or deepens them (negative), before the film.'
         prep_contrast = 'Contrast around mid grey, before the film. Positive = punchier, negative = flatter.'
         prep_lift = 'Moves the black level. Positive lifts the darks, negative deepens them. Acts mostly on the shadows.'
+        prep_black = 'Pulls the darkest tones down to black before the film sees them. Higher values deepen the shadows and keep more separation in them than doing it at the end (Result grading).'
+        prep_white = 'Pushes the brightest tones up to white before the film sees them.'
         prep_gain = 'Scales all tones up or down. Acts mostly on the highlights; the blacks barely move.'
         prep_color_boost = 'Adds (or removes) colour mostly in muted areas. Colours that are already strong change less.'
         prep_saturation = 'Overall colour saturation of the photo, before the film.'
@@ -40,7 +42,7 @@ function Get-FieldTips {
         g_usm_sigma = "Size of the grain sharpening, which gives back the resolution that the grain blur takes away. Only with Measured grain. $same"
         g_usm_amount = "Amount of the grain sharpening. 0 = none. Only with Measured grain. $same"
         halation_on = 'Glow around bright areas, caused by light bouncing back inside the film (a reddish halo).'
-        antihalation = 'Keeps the film''s anti-halation layer. Untick for the stronger halo of films without it, like Cinestill.'
+        antihalation = 'Keeps the film''s anti-halation layer. Untick for the stronger halo of films without it. It is greyed out for films that already have no layer, like Cinestill.'
         halation = 'Strength of the halation halo. 1 = the film as it is.'
         scatter = 'Soft spread of light inside the emulsion, which gently blurs bright edges. It happens in every film, with or without halation. 1 = the film as it is, 0 = none.'
         boost = 'Brightens very bright spots before halation is computed, so lamps and highlights glow more. In stops; 0 = off.'
@@ -56,6 +58,9 @@ function Get-FieldTips {
         h_decay = "How much each bounce of light inside the film weakens the halo. $same"
         h_protect = "How many stops of the brightest highlights are protected from the highlight boost. $same"
         h_range = "How gradually the highlight boost fades in. $same"
+        h_thresh = "Makes only the brightest light feed the halo, so midtones and skin stay sharp. The higher the value, the stricter: 3 = most of the highlights, 5 = only lamps and strong reflections, 6 = only what is almost clipped. 0 = off (the whole image feeds the halo, as in the film)."
+        h_tluma = 'Ticked: the threshold looks at the overall brightness of each pixel, so skin and coloured clothes do not feed the halo just because one colour is high. Unticked: each colour is judged on its own, which also lets pure red lights glow. Only acts when Halation threshold is above 0.'
+        h_tsoft = "How gradually the halo starts around the threshold, in stops. Small = abrupt, large = smooth. Only with Halation threshold above 0."
         couplers_on = 'Dye-layer coupling (DIR couplers): a chemical effect of colour negative film that separates colours more and slightly crisps edges. Untick to see the film without it.'
         couplers = 'Strength of the dye-layer coupling. 1 = the film as it is.'
         # Print
@@ -108,6 +113,10 @@ function Get-FieldTips {
         # Zone grading
         'local.hue' = 'Colour of the tint added to the chosen range, as a position on the colour wheel in degrees (0 = red, 120 = green, 240 = blue).'
         'local.saturation' = 'How strong that tint is. 0 = no tint.'
+        # Color mixer
+        'local.mixHue' = 'Turns the chosen color around the color wheel, by up to 60° at 100 (positive = towards the next color: red to orange to yellow to green). Nearby colors follow a little. A dot after a color name in the list means that color has a slider moved.'
+        'local.mixSaturation' = 'Makes the chosen color more vivid (positive) or more muted (negative) without changing how bright it is. -100 removes its color completely.'
+        'local.mixLuminance' = 'Brightens (positive) or darkens (negative) the chosen color. Darkening a color gives it more weight and depth without making it grey.'
         luminance = 'Brightens (positive) or darkens (negative) the chosen range.'
         # Film and paper
         film = 'The camera film simulated for this photo.'

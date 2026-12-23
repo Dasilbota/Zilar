@@ -1,7 +1,8 @@
-.tools/
-.venv/
 .cache/
+.venv/
 .runtime/
-exports/
+.tools/
+rust/
+rust-src/target/
 __pycache__/
-*.py[cod]
+offline/

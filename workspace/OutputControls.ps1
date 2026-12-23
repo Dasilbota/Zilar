@@ -24,12 +24,12 @@
     Add-ChoiceField $panel 'Film' 'recipe' 'film' @() ''
     $script:FilmBox=$script:Fields[$script:Fields.Count-1].control
     $script:FilmStar=New-FavoriteButton $script:FilmBox 'film'
-    if ($script:InlineStockPicker) { New-StockPicker $script:FilmBox 'film' }
+    if ($script:InlineStockPicker) { New-StockPicker $script:FilmBox 'film'; New-StockStepper $script:FilmBox 'film' }
     if (!$script:InlineStockPicker) { $script:PaperSearchBox=New-StockSearch $panel 'Search paper' 'paper' }
     Add-ChoiceField $panel 'Paper' 'recipe' 'paper' @() ''
     $script:PaperBox=$script:Fields[$script:Fields.Count-1].control
     $script:PaperStar=New-FavoriteButton $script:PaperBox 'paper'
-    if ($script:InlineStockPicker) { New-StockPicker $script:PaperBox 'paper' }
+    if ($script:InlineStockPicker) { New-StockPicker $script:PaperBox 'paper'; New-StockStepper $script:PaperBox 'paper' }
     $onlyFavorites=New-Object Windows.Controls.CheckBox
     $onlyFavorites.Content=($script:Star+' Favorite papers only')
     $onlyFavorites.Margin='119,3,0,3'   # the check box adds 5 px of padding, so its square lines up with the lists (124 px column)
@@ -47,6 +47,90 @@
     $script:StockHint=Add-PanelText $panel ''
     $modes=Make-Choices @(,@('full','Full simulation'); ,@('fast-color','Fast color (no grain or halation)'))
     Add-ChoiceField $panel 'Simulation mode' 'recipe' 'mode' $modes 'full'
+    Add-ProcessorField $panel
+}
+# The processor that renders (Automatic, GPU or CPU). It belongs to the app, not to a photo, so it is kept in a small file
+# the worker reads before each render: <root>\.runtime\processor.json. The worker writes processor-status.json (what is available
+# and what rendered the last frame), which greys out what this computer cannot do.
+function Get-ProcessorFile([string]$Name) {
+    return (Join-Path (Join-Path (Split-Path -Parent $script:WorkspaceRoot) '.runtime') $Name)
+}
+function Read-ProcessorStatus {
+    try {
+        $path=Get-ProcessorFile 'processor-status.json'
+        if (Test-Path -LiteralPath $path) { return (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json) }
+    } catch { }
+    return $null
+}
+function Read-ProcessorChoice {
+    try {
+        $path=Get-ProcessorFile 'processor.json'
+        if (Test-Path -LiteralPath $path) {
+            $choice=[string](Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json).choice
+            if (@('auto','gpu','cpu') -contains $choice) { return $choice }
+        }
+    } catch { }
+    return 'auto'
+}
+function Save-ProcessorChoice([string]$Choice) {
+    try {
+        $path=Get-ProcessorFile 'processor.json'
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $path))
+        $temp=$path+'.tmp'
+        [IO.File]::WriteAllText($temp,(ConvertTo-Json @{choice=$Choice} -Compress),(New-Object Text.UTF8Encoding($false)))
+        Move-Item -LiteralPath $temp -Destination $path -Force
+    } catch { }
+}
+function Update-ProcessorField {
+    $box=$script:ProcessorBox
+    if ($null -eq $box) { return }
+    $status=Read-ProcessorStatus
+    $options=if ($status) { $status.options } else { $null }
+    $script:ProcessorApplying=$true
+    try {
+        foreach ($item in $box.Items) {
+            $key=[string]$item.Tag
+            $option=if ($options -and $key -ne 'auto' -and $key -ne 'cpu') { $options.$key } else { $null }
+            # Without a status file nothing is known yet: GPU stays selectable.
+            $item.IsEnabled=if ($key -eq 'gpu' -and $option) { [bool]$option.available } else { $true }
+            $item.ToolTip=if ($option -and $option.detail) { [string]$option.detail } else { $null }
+        }
+        $choice=Read-ProcessorChoice
+        foreach ($item in $box.Items) { if ([string]$item.Tag -eq $choice -and $box.SelectedItem -ne $item) { $box.SelectedItem=$item } }
+    } finally { $script:ProcessorApplying=$false }
+    $hint=$script:ProcessorHint
+    if ($hint) {
+        $using=if ($status -and $status.using) { [string]$status.using } else { '' }
+        $card=if ($options -and $options.gpu -and $options.gpu.available) { [string]$options.gpu.detail } else { '' }
+        $hint.Text=if ($using -eq 'GPU' -and $card) { 'Rendering on the GPU: '+$card } elseif ($using) { 'Rendering on the '+$using } elseif ($options -and $options.gpu -and !$options.gpu.available) { 'No graphics card found: the CPU renders.' } else { 'Shown after the first preview.' }
+    }
+}
+function Add-ProcessorField($Panel) {
+    $row=New-FieldRow $Panel 'Processor'
+    $box=New-Object Windows.Controls.ComboBox
+    [Windows.Automation.AutomationProperties]::SetName($box,'Processor')
+    foreach ($item in @(@('auto','Automatic'),@('gpu','GPU'),@('cpu','CPU'))) {
+        $entry=New-Object Windows.Controls.ComboBoxItem
+        $entry.Content=$item[1]; $entry.Tag=$item[0]
+        [void]$box.Items.Add($entry)
+    }
+    $box.ToolTip='Automatic uses the graphics card when there is one and the CPU otherwise. GPU and CPU force one of them; an option this computer cannot use is greyed out. The change applies from the next preview.'
+    [Windows.Controls.ToolTipService]::SetShowDuration($box,60000)
+    $script:ProcessorBox=$box
+    $script:ProcessorApplying=$false
+    $box.Add_SelectionChanged({param($source,$e)
+        if ($script:ProcessorApplying -or !$source.SelectedItem) { return }
+        Save-ProcessorChoice ([string]$source.SelectedItem.Tag)
+    })
+    [void]$row.Children.Add($box)
+    $script:ProcessorHint=Add-PanelText $Panel ''
+    try { Update-ProcessorField } catch { }
+    # The status file changes after the first preview and when the GPU fails: look again every few seconds.
+    $timer=New-Object Windows.Threading.DispatcherTimer
+    $timer.Interval=[TimeSpan]::FromSeconds(3)
+    $timer.Add_Tick({ try { Update-ProcessorField } catch { } })
+    $timer.Start()
+    $script:ProcessorTimer=$timer
 }
 $script:Star=[string][char]0x2605
 $script:EmptyStar=[string][char]0x2606
@@ -190,6 +274,44 @@ function New-StockSearch($Panel,[string]$Label,[string]$Which) {
 # list floats over the panel just under the field (it does not move anything). Typing narrows it (every word must appear in the
 # name); the arrow shows every name; a click, or the arrows and Enter, chooses one. A click anywhere else closes it.
 # The Film / Paper ComboBox stays in the row, hidden: it still holds the data, the undo and the edits.
+function Step-Stock($Combo,[string]$Which,[int]$Direction) {
+    # One name up or down the list as it is now (Film type and favorite filters included), without opening it.
+    $count=$Combo.Items.Count
+    if ($count -lt 1 -or !$Combo.IsEnabled) { return }
+    $at=$Combo.SelectedIndex
+    $to=$(if ($at -lt 0) { 0 } else { [Math]::Max(0,[Math]::Min($count-1,$at+$Direction)) })
+    if ($to -ne $at) { $Combo.SelectedIndex=$to }
+    Update-StockPicker $Which
+}
+function New-StockStepper($Combo,[string]$Which) {
+    # Two narrow arrows in the free space left of the field, as tall as the field together: up = previous name, down = next.
+    # The negative left margin cancels their width, so nothing else in the row moves.
+    $row=$Combo.Parent
+    $converter=[Windows.Media.BrushConverter]::new()
+    $column=New-Object Windows.Controls.StackPanel
+    $column.Width=20; $column.Height=27; $column.Margin='-20,0,0,0'; $column.VerticalAlignment='Center'
+    $label=$(if ($Which -eq 'film') { 'film' } else { 'paper' })
+    foreach ($item in @(@(-1,'M 0 4 L 4 0 L 8 4',"Previous $label"),@(1,'M 0 0 L 4 4 L 8 0',"Next $label"))) {
+        $button=New-Object Windows.Controls.Button
+        $button.Width=20; $button.Height=13; $button.MinWidth=0; $button.MinHeight=0; $button.Padding='0'; $button.Focusable=$false
+        $button.Margin=$(if ($item[0] -lt 0) { '0,0,0,1' } else { '0' })
+        $chevron=New-Object Windows.Shapes.Path
+        $chevron.Data=[Windows.Media.Geometry]::Parse($item[1])
+        $chevron.Stroke=$converter.ConvertFromString('#D0D0D0'); $chevron.StrokeThickness=1.3
+        $chevron.Width=8; $chevron.Height=4; $chevron.Stretch='Fill'
+        $chevron.HorizontalAlignment='Center'; $chevron.VerticalAlignment='Center'
+        $button.Content=$chevron
+        $button.Tag=@{Combo=$Combo;Which=$Which;Direction=[int]$item[0]}
+        $button.Add_Click({param($source,$e) try { Step-Stock $source.Tag.Combo $source.Tag.Which $source.Tag.Direction } catch { Show-Notice ('Film/paper step error: '+$_.Exception.Message) } })
+        [void]$column.Children.Add($button)
+    }
+    $binding=New-Object Windows.Data.Binding
+    $binding.Path='IsEnabled'; $binding.Source=$Combo; $binding.Mode='OneWay'
+    [void][Windows.Data.BindingOperations]::SetBinding($column,[Windows.UIElement]::IsEnabledProperty,$binding)
+    $column.Add_IsEnabledChanged({param($source,$e) $source.Opacity=$(if ($source.IsEnabled) { 1.0 } else { 0.45 }) })
+    [Windows.Controls.DockPanel]::SetDock($column,'Left')
+    [void]$row.Children.Insert(1,$column)
+}
 function New-StockPicker($Combo,[string]$Which) {
     $row=$Combo.Parent
     $stack=New-Object Windows.Controls.StackPanel

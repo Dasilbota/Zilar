@@ -75,8 +75,11 @@ function Strip:update(candidates,index,pageDelta,refresh)
         local entry=self.entries[id]
         -- A thumbnail made by the window itself (see Strip:setImage) is kept on refresh; it is remade with the new preview.
         local own=entry and entry.own
-        if refresh and entry and entry.path and not own then LrFileUtils.delete(entry.path) end
-        if (refresh and not own) or not entry then entry=self:load(photo,id) end
+        -- Only the photo being edited is reloaded on a refresh. The others keep the thumbnail they already have: asking Lightroom
+        -- again while it is busy exporting the new photo can come back white or never come back, and the old file is gone by then.
+        local reload=refresh and i==index and not own
+        if reload and entry and entry.path then LrFileUtils.delete(entry.path) end
+        if reload or not entry then entry=self:load(photo,id) end
         visible[id]=true
         items[#items+1]={id=id,index=i,label=tostring(i),selected=i==index}
     end

@@ -68,6 +68,9 @@ class Physical:
     h_decay: float = 1
     h_protect: float = 1
     h_range: float = 1
+    h_thresh: float = 0
+    h_tsoft: float = 1
+    h_tluma: bool = True
     cd_on: bool = False
     cd_family: str = "black_pro_mist"
     cd_strength: float = .5
@@ -120,6 +123,7 @@ PHYSICAL_LIMITS = {
     "h_scatter_size": (0, 4), "h_halo_size": (0, 4), "h_core": (0, 4), "h_tail": (0, 4),
     "h_tailw": (0, 4), "h_str_r": (0, 4), "h_str_g": (0, 4), "h_str_b": (0, 4),
     "h_sigma": (0, 4), "h_decay": (0, 2), "h_protect": (0, 4), "h_range": (0, 4),
+    "h_thresh": (0, 6), "h_tsoft": (0, 4),
     "pc_gamma": (.5, 2), "pc_fast": (.5, 2), "pc_slow": (.5, 2), "pc_red": (.5, 2),
     "pc_green": (.5, 2), "pc_blue": (.5, 2), "pc_exhaust": (0, 1),
     "sc_blur": (0, 10), "sc_white": (0, 1), "sc_black": (0, 1),
@@ -138,7 +142,7 @@ SPATIAL_FIELDS = tuple(name for name in (
     "glare_rough", "glare_blur", "lens_blur", "grain_sublayers", "g_size_r", "g_size_g", "g_size_b", "g_layer_1", "g_layer_2",
     "g_layer_3", "g_dmin", "g_nonuni", "g_blur", "g_cloud", "g_micro_sigma", "g_micro_clump", "g_usm_sigma", "g_usm_amount", "h_scatter_size",
     "h_halo_size", "h_core", "h_tail", "h_tailw", "h_str_r", "h_str_g", "h_str_b", "h_sigma", "h_decay",
-    "h_protect", "h_range", "dc_size", "dc_tail", "dc_tailw", "cd_on", "pd_on", "sc_blur", "sc_white_on", "sc_black_on", "sc_unsharp_sigma",
+    "h_protect", "h_range", "h_thresh", "h_tsoft", "h_tluma", "dc_size", "dc_tail", "dc_tailw", "cd_on", "pd_on", "sc_blur", "sc_white_on", "sc_black_on", "sc_unsharp_sigma",
     "sc_unsharp_amount"))
 POST_LIMITS = {
     "exposure": (-3, 3), "contrast": (-100, 100), "brightness": (-100, 100),
@@ -149,7 +153,7 @@ POST_LIMITS = {
 # dictionary as everything else, prefixed with prep_, and reach the renderer as post["prep"].
 PREP_LIMITS = {
     "prep_exposure": (-3, 3), "prep_highlights": (-180, 100), "prep_shadows": (-100, 100), "prep_contrast": (-100, 100),
-    "prep_lift": (-100, 100), "prep_gain": (-100, 100), "prep_color_boost": (-100, 100),
+    "prep_lift": (-100, 100), "prep_gain": (-100, 100), "prep_black": (0, 50), "prep_white": (0, 50), "prep_color_boost": (-100, 100),
     "prep_saturation": (-100, 100), "prep_midtone_detail": (-100, 100),
     "prep_shadow_detail": (-100, 100), "prep_highlight_detail": (-100, 100),
 }
@@ -182,7 +186,7 @@ def parse_recipe(raw):
     physical = {}
     post = {}
     field_names = {field.name for field in fields(Physical)}
-    mapping(raw, field_names | POST_LIMITS.keys() | PREP_LIMITS.keys() | {"curves", "zones"}, "recipe")
+    mapping(raw, field_names | POST_LIMITS.keys() | PREP_LIMITS.keys() | {"curves", "zones", "mixer"}, "recipe")
     for key, value in raw.items():
         if key in field_names:
             if key in PHYSICAL_LIMITS:
@@ -226,6 +230,12 @@ def parse_recipe(raw):
         params = {k: number(settings.get(k, 0), k, *bounds) for k, bounds in limits.items()}
         if params["luminance"] or params["saturation"]:
             post.setdefault("zones", {})[zone] = params
+    from bridge.color_curves import MIXER_COLORS, MIXER_FIELDS
+    for color, settings in mapping(raw.get("mixer", {}), MIXER_COLORS, "colour mixer").items():
+        settings = mapping(settings, MIXER_FIELDS, "colour mixer")
+        params = {k: number(settings.get(k, 0), k, -100, 100) for k in MIXER_FIELDS}
+        if any(params.values()):
+            post.setdefault("mixer", {})[color] = params
     return Physical(**physical), post
 
 

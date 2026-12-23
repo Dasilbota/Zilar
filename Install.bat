@@ -9,11 +9,19 @@ echo.
 echo "%~dp0" | findstr /i /c:".zip" >nul
 if not errorlevel 1 goto zipfolder
 if not exist "scripts\setup.ps1" goto nosetup
-echo This downloads Python and the libraries for this copy. Internet is required.
+if exist "%~dp0offline\wheels" (
+  echo Offline folder found: nothing will be downloaded.
+) else (
+  echo This downloads Python and the libraries for this copy. Internet is required.
+)
 echo It can take several minutes. Do not close this window.
 echo.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\setup.ps1" %*
 if errorlevel 1 goto failed
+echo.
+echo Building the Rust engine (first time: 15-30 minutes in total, Windows may ask permission)...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\build-rust.ps1"
+if errorlevel 1 echo WARNING: the Rust engine was not built. Zilar will use the slower Python engine. Send me a screenshot of the messages above.
 echo.
 echo ================================================
 echo   Setup finished.

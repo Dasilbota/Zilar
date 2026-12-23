@@ -14,14 +14,33 @@ def _font(size):
         return ImageFont.load_default()
 
 
-def waveform_image(img, kind="luma"):
+def waveform_side_by_side(images, kind="luma"):
+    """The pinned photos and the viewed one (last) as separate waveforms in one picture, labelled."""
+    from PIL import Image, ImageDraw
+
+    count = len(images)
+    out_w, out_h = SCOPE_SIZE
+    canvas = Image.new("RGB", (out_w, out_h), (39, 39, 39))
+    part = out_w // count
+    names = ["Pinned"] * (count - 1) + ["Now"]
+    if count > 2:
+        names = ["Pinned %d" % (n + 1) for n in range(count - 1)] + ["Now"]
+    draw = ImageDraw.Draw(canvas)
+    for number, image in enumerate(images):
+        pane = waveform_image(image, kind, (part, out_h))
+        canvas.paste(pane, (number * part, 0))
+        draw.text((number * part + SCALE_WIDTH + 8, 14), names[number], fill=(255, 255, 255), font=_font(24))
+    return canvas
+
+
+def waveform_image(img, kind="luma", size=None):
     """Brightness (up, 0 to 100) against position in the photo (left to right). Luma, or RGB as a parade of three."""
     import numpy as np
     from PIL import Image, ImageDraw
 
     pixels = np.asarray(img.convert("RGB"))
     height, width = pixels.shape[:2]
-    out_w, out_h = SCOPE_SIZE
+    out_w, out_h = size or SCOPE_SIZE
     scale = 2
     w, h = out_w * scale, out_h * scale
     left, pad = SCALE_WIDTH * scale, 9 * scale          # room for the 0-100 numbers, and a little air above 100 / below 0

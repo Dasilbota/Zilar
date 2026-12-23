@@ -1,0 +1,10 @@
+[package]
+name = "zilar-post"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rayon.workspace = true
+zilar-recipe.workspace = true
+serde_json.workspace = true

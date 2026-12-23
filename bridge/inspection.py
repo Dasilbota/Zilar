@@ -15,7 +15,87 @@ CLIP_SHARE = 0.005  # exposure flag: this share of the pixels (1 in 200) has all
 COLOR_CLIP_SHARE = 0.005  # colour flag: one channel alone needs this share (1 in 200)
 
 
-def histogram_image(img, kind="rgb"):
+REFERENCE_TINTS = ((255, 255, 255), (255, 205, 70))   # line colours of the first and second pinned photo
+
+
+def _luma_counts(img):
+    """Brightness counts (256 levels) as a share of the pixels, so photos of any size compare."""
+    import numpy as np
+    pixels = np.asarray(img.convert("RGB")).astype(np.float64)
+    y = pixels[..., 0] * 0.2126 + pixels[..., 1] * 0.7152 + pixels[..., 2] * 0.0722
+    counts = np.bincount(np.clip(np.rint(y), 0, 255).astype(np.intp).ravel(), minlength=256)[:256].astype(np.float64)
+    return counts / max(counts.sum(), 1.0)
+
+
+def reference_summary(shown, references):
+    """One line per pinned photo: how the viewed photo differs in brightness and warmth. Only informs, changes nothing."""
+    import numpy as np
+
+    def levels(img):
+        x = np.asarray(img.convert("RGB")).astype(np.float64) / 255
+        linear = np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+        luminance = float((linear * (0.2126, 0.7152, 0.0722)).sum(axis=2).mean())
+        warmth = float(np.log2(max(linear[..., 0].mean(), 1e-6) / max(linear[..., 2].mean(), 1e-6)))
+        return luminance, warmth
+    now_l, now_w = levels(shown)
+    lines = []
+    for number, reference in enumerate(references, 1):
+        ref_l, ref_w = levels(reference)
+        ev = float(np.log2(max(now_l, 1e-6) / max(ref_l, 1e-6)))
+        warm = now_w - ref_w
+        brightness = "about the same brightness" if abs(ev) < 0.15 else "%.1f EV %s" % (abs(ev), "darker" if ev < 0 else "brighter")
+        tint = "about the same warmth" if abs(warm) < 0.08 else ("warmer" if warm > 0 else "cooler")
+        name = "pinned" if len(references) == 1 else "pinned %d" % number
+        lines.append("Now vs %s: %s, %s" % (name, brightness, tint))
+    return lines
+
+
+ZEBRA_PERIOD = 7     # width of one zebra stripe in pixels
+
+
+def clip_overlay(img, blown=True, colour=False):
+    """Marks clipping on a copy of the picture (view only). Blown: red where all three channels are at the top (pure white),
+    blue where all are at the bottom (pure black), like Lightroom. Colour: black and yellow zebra stripes where a single
+    channel is at its limit while the others are not (a colour saturated so far that it loses detail)."""
+    import numpy as np
+    from PIL import Image
+
+    pixels = np.array(img.convert("RGB"))
+    top, bottom = pixels.min(axis=2), pixels.max(axis=2)
+    white, black = top >= 250, bottom <= 5
+    if colour:
+        single = ((bottom >= 250) & ~white) | ((top <= 2) & (bottom >= 40))
+        yy, xx = np.mgrid[0:pixels.shape[0], 0:pixels.shape[1]]
+        stripe = ((xx + yy) // ZEBRA_PERIOD) % 2 == 0
+        pixels[single & stripe] = (255, 220, 0)
+        pixels[single & ~stripe] = (0, 0, 0)
+    if blown:
+        pixels[white] = (255, 30, 30)
+        pixels[black] = (40, 90, 255)
+    return Image.fromarray(pixels)
+
+
+def add_reference_note(image, lines):
+    """The summary lines on top of a scope picture, on a dark strip so they stay readable."""
+    from PIL import ImageDraw, ImageFont
+    if not lines:
+        return image
+    image = image.convert("RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
+    try:
+        font = ImageFont.load_default(size=22)
+    except TypeError:
+        font = ImageFont.load_default()
+    height = 12 + 30 * len(lines)
+    top = image.height - height - 8
+    draw.rectangle((8, top, image.width - 8, image.height - 8), fill=(20, 20, 20, 215))
+    for number, line in enumerate(lines):
+        tint = REFERENCE_TINTS[min(number, len(REFERENCE_TINTS) - 1)] if len(lines) > 1 else REFERENCE_TINTS[0]
+        draw.text((18, top + 8 + 30 * number), line, fill=tint, font=font)
+    return image
+
+
+def histogram_image(img, kind="rgb", references=()):
     """The histogram picture (view only). RGB: three translucent areas that add up to grey where they overlap.
     Luma: one grey area from the Rec. 709 brightness. Height is linear in the count, like Lightroom's histogram,
     with the tallest ordinary level as full height. A small square in a top corner appears only when pixels really sit on
@@ -91,6 +171,15 @@ def histogram_image(img, kind="rgb"):
     canvas[:plot, :thick] = frame
     canvas[:plot, w - thick:] = frame
     out = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8))
+    if references:
+        # Pinned photos: their brightness as a line over the histogram, each in its own colour, scaled like the photo.
+        from PIL import ImageDraw
+        draw = ImageDraw.Draw(out)
+        for number, reference in enumerate(references):
+            share = _luma_counts(reference)
+            ref_smooth = np.convolve(np.pad(share * total, 2, mode="edge"), kernel, mode="valid")
+            line_y = plot - 1 - np.clip(np.interp(x, np.arange(256), ref_smooth) / full, 0, 1) * (plot - 10 * scale) * 0.95
+            draw.line(list(zip(np.arange(w).tolist(), line_y.tolist())), fill=REFERENCE_TINTS[min(number, 1)], width=2 * scale)
     return out.resize((width, height), Image.Resampling.LANCZOS)
 
 
@@ -109,7 +198,14 @@ def detail_effect(rgb, tone, values):
     without_control[key] = 0.0
     rgb = np.ascontiguousarray(rgb, dtype=np.float32)
     weights = np.array([.2126, .7152, .0722], np.float32)
-    change = np.abs((prep.apply(rgb, with_control, "sRGB") - prep.apply(rgb, without_control, "sRGB")) @ weights)
+    from bridge import rust_engine
+    if rust_engine.available():
+        def run(v):
+            return rust_engine.prep_apply(rgb, json.dumps({"prep_" + k: x for k, x in v.items()}), "sRGB")
+    else:
+        def run(v):
+            return prep.apply(rgb, v, "sRGB")
+    change = np.abs((run(with_control) - run(without_control)) @ weights)
     # A fixed gain keeps a stronger setting brighter. The soft knee (1 - e^-x) is linear for faint changes, so the
     # usual slider values (5 to 30) are clearly visible, and it levels off instead of clipping at strong ones.
     # Differences below about 0.2% are rounding noise in the two renders, not an effect.
@@ -192,7 +288,11 @@ def configure_parser(commands):
     view.add_argument("--hist", choices=HIST_MODES, default="rgb")
     view.add_argument("--scope", choices=SCOPES, default="histogram")
     view.add_argument("--mode", choices=("before", "after", "split"), default="split")
+    view.add_argument("--orient", choices=("v", "h"), default="v")  # split divider: v = vertical, h = horizontal
     view.add_argument("--info", type=Path)
+    view.add_argument("--clip-blown", action="store_true")    # mark pure white (red) and pure black (blue) on the picture
+    view.add_argument("--clip-colour", action="store_true")   # zebra stripes where a single colour channel is at its limit
+    view.add_argument("--reference", type=Path, action="append", default=[])   # pinned photos shown in the scope (up to two)
     view.add_argument("--box", type=parse_box, default=(512, 320))
     view.add_argument("--scale", type=float, default=1.0)
 
@@ -355,11 +455,19 @@ def inspection_view(args):
         raise ValueError("Before and after comparison requires matching image geometry.")
     composed = before if args.mode == "before" else after.copy()
     if args.mode == "split":
-        split = round(before.width * args.position / 100)
-        if split:
-            composed.paste(before.crop((0,0,split,before.height)), (0,0))
-        if 0 < split < before.width:
-            ImageDraw.Draw(composed).line((split,0,split,before.height), fill="white")
+        if getattr(args, "orient", "v") == "h":
+            # Horizontal divider: the original on top, the result below.
+            split = round(before.height * args.position / 100)
+            if split:
+                composed.paste(before.crop((0,0,before.width,split)), (0,0))
+            if 0 < split < before.height:
+                ImageDraw.Draw(composed).line((0,split,before.width,split), fill="white")
+        else:
+            split = round(before.width * args.position / 100)
+            if split:
+                composed.paste(before.crop((0,0,split,before.height)), (0,0))
+            if 0 < split < before.width:
+                ImageDraw.Draw(composed).line((split,0,split,before.height), fill="white")
     if getattr(args, "tone", "off") == "halation":
         # A view only: black, with the light halation adds shown in its own colour. Active whenever Film halation is on.
         with Image.open(args.before) as source:
@@ -374,14 +482,27 @@ def inspection_view(args):
         shown = np.asarray(before, dtype=np.float32) / 255
         gray = np.round(255 * detail_effect(shown, args.tone, json.loads(getattr(args, "prep_json", "{}")))).astype(np.uint8)
         composed = Image.fromarray(np.repeat(gray[:, :, None], 3, axis=2))
+    if getattr(args, "clip_blown", False) or getattr(args, "clip_colour", False):
+        composed = clip_overlay(composed, getattr(args, "clip_blown", False), getattr(args, "clip_colour", False))
     composed.save(args.output, quality=97, subsampling=0)
     # Split mode reports the processed photo's histogram, independent of divider position.
     shown = before if args.mode == "before" else after
+    references = []
+    for path in list(getattr(args, "reference", None) or [])[:2]:
+        try:
+            with Image.open(path) as source:
+                picture = ImageOps.exif_transpose(source).convert("RGB")
+            picture.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            references.append(picture)
+        except (OSError, ValueError):
+            continue     # a pinned picture that cannot be read is left out
     if getattr(args, "scope", "histogram") == "waveform":
-        from bridge.scopes import waveform_image
-        waveform_image(shown, "luma" if getattr(args, "hist", "rgb") == "luma" else "rgb").save(args.histogram)
+        from bridge.scopes import waveform_image, waveform_side_by_side
+        kind = "luma" if getattr(args, "hist", "rgb") == "luma" else "rgb"
+        scope = waveform_side_by_side(references + [shown], kind) if references else waveform_image(shown, kind)
     else:
-        histogram_image(shown, getattr(args, "hist", "rgb")).save(args.histogram)
+        scope = histogram_image(shown, getattr(args, "hist", "rgb"), references)
+    add_reference_note(scope, reference_summary(shown, references)).save(args.histogram)
 
 
 def run(args):

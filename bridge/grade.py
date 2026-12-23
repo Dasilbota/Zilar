@@ -108,10 +108,10 @@ def grade(rgb, opts, space):
                 zone=zones[key]
                 hue=np.array(hsv_to_rgb(zone["hue"]/360,1.,1.))
                 shifts[i]=.25*(zone["saturation"]*(hue-hue@weights)+zone["luminance"])
-        luts,colour=color_curves.tables(opts.get("curves",{}))
+        luts,colour=color_curves.tables(opts.get("curves",{}), opts.get("mixer"))
         return ops.grade_pixels(rgb,weights,space=="ProPhoto RGB",settings,curves,counts,shifts,bool(zones),luts,colour)
     output = np.empty_like(rgb)
-    luts, colour = color_curves.tables(opts.get("curves", {}))
+    luts, colour = color_curves.tables(opts.get("curves", {}), opts.get("mixer"))
     for start in range(0, len(rgb), 128):
         rows = slice(start, start + 128)
         block = np.clip(rgb[rows], 0, 1)
@@ -155,15 +155,22 @@ def grade(rgb, opts, space):
 @lru_cache(maxsize=16)
 def usable_range(film, paper, physical, space):
     """Neutral exposure range between 5% and 95% of the stock pair's output response."""
-    from spektrafilm import Simulator
-    from bridge.recipe import make_params
+    from bridge import rust_engine
 
     ev = np.linspace(-14, 12, 209)
     # No spatial effects or stochastic grain during the characteristic-curve probe.
     ramp = .18 * np.exp2(ev)
     grey = RGB_COLOURSPACES[space].cctf_encoding(np.tile(ramp[None, :, None], (1, 1, 3)))
-    params = make_params(film, paper, physical, lut=True, input_space=space)
-    response = Simulator(params).process(grey)[0] @ RGB_COLOURSPACES["sRGB"].matrix_RGB_to_XYZ[1]
+    if rust_engine.available():
+        import dataclasses, json
+        engine = rust_engine.simulator(film, paper, json.dumps(dataclasses.asdict(physical), sort_keys=True),
+                                       False, space, "sRGB", 1.0, True)
+        output = engine.response(np.ascontiguousarray(grey, np.float32))
+    else:
+        from spektrafilm import Simulator
+        from bridge.recipe import make_params
+        output = Simulator(make_params(film, paper, physical, lut=True, input_space=space)).process(grey)
+    response = np.asarray(output[0], np.float64) @ RGB_COLOURSPACES["sRGB"].matrix_RGB_to_XYZ[1]
     if not np.isfinite(response).all():
         raise ValueError("Nonfinite stock latitude response.")
     if response[-1] < response[0]:

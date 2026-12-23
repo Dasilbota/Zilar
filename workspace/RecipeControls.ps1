@@ -499,6 +499,8 @@ function Initialize-RecipeCurve($Parent) {
     [void]$row.Children.Remove($ui.channelBox)
     $drop=New-Object Windows.Controls.Button
     $drop.Width=30; $drop.Margin='6,0,0,0'; $drop.Padding='0'
+    # No keyboard-focus outline: it stayed on the button after the eyedropper was turned off.
+    $drop.Focusable=$false; $drop.FocusVisualStyle=$null
     $icon=New-EyedropperIcon
     if (!$icon) { $icon='Pick' }
     $drop.Content=$icon
@@ -669,6 +671,64 @@ function Set-RecipeZone([string]$Key,[double]$Value) {
     Send-Edit 'options' 'zones' $all
 }
 
+# Colour mixer: eight colours, each with Hue, Saturation and Luminance sliders from -100 to 100.
+$script:MixerColors=@('red','orange','yellow','green','aqua','blue','purple','magenta')
+$script:MixerKeys=@{mixHue='hue';mixSaturation='saturation';mixLuminance='luminance'}
+$script:MixerTitles=@{red='Red';orange='Orange';yellow='Yellow';green='Green';aqua='Aqua';blue='Blue';purple='Purple';magenta='Magenta'}
+function Sync-RecipeMixer {
+    $ui=$script:RecipeUi
+    if (!$ui.mixerFields) { return }
+    $all=Get-FieldValue $script:State 'options' 'mixer' @{}
+    $color=Read-Member $all $ui.color @{}
+    # A dot after the name of every color that has a slider moved, so nothing stays changed out of sight.
+    if ($ui.mixerBox) {
+        foreach ($item in @($ui.mixerBox.Items)) {
+            $name=[string]$item.Tag
+            $text=$script:MixerTitles[$name]+$(if (Test-MixerColorEdited (Read-Member $all $name)) { ' •' } else { '' })
+            if ([string]$item.Content -cne $text) { $item.Content=$text }
+        }
+    }
+    $was=$script:Applying
+    $script:Applying=$true
+    try {
+        foreach ($f in $ui.mixerFields) {
+            $value=[double](Read-Member $color $script:MixerKeys[$f.key] $f.default)
+            if ($f.control.IsMouseCaptureWithin -or $f.number.IsKeyboardFocusWithin -or
+                $script:RangeQueue.ContainsKey("local/$($f.key)")) { continue }
+            $f.control.Value=$value
+            if (!$f.number.IsKeyboardFocused) { $f.number.Text=$value.ToString('0.###',[cultureinfo]::InvariantCulture) }
+        }
+    } finally { $script:Applying=$was }
+}
+
+function Set-RecipeMixer([string]$Key,[double]$Value) {
+    $all=Copy-Map (Get-FieldValue $script:State 'options' 'mixer' @{})
+    $color=Copy-Map (Read-Member $all $script:RecipeUi.color @{})
+    $color[$script:MixerKeys[$Key]]=$Value
+    $all[$script:RecipeUi.color]=$color
+    Send-Edit 'options' 'mixer' $all
+}
+
+function Test-MixerColorEdited($Color) {
+    if (!$Color) { return $false }
+    foreach ($key in 'hue','saturation','luminance') {
+        if ([Math]::Abs([double](Read-Member $Color $key 0)) -gt 1e-9) { return $true }
+    }
+    return $false
+}
+
+function Reset-RecipeMixer([string]$Only='') {
+    # Every colour, or only the one named.
+    $mixer=Get-FieldValue $script:State 'options' 'mixer' @{}
+    $names=if ($Only) { @($Only) } else { $script:MixerColors }
+    $edited=$false
+    foreach ($name in $names) { if (Test-MixerColorEdited (Read-Member $mixer $name)) { $edited=$true } }
+    if (!$edited) { return }
+    $all=Copy-Map $mixer
+    foreach ($name in $names) { $all[$name]=@{hue=0.0;saturation=0.0;luminance=0.0} }
+    Send-Edit 'options' 'mixer' $all
+}
+
 function Reset-RecipeCurves {
     $curves=Get-FieldValue $script:State 'options' 'curves' @{}
     $edited=$false
@@ -732,6 +792,7 @@ function Reset-RecipeSection($Panel) {
     try {
         if ($Panel -eq $script:RecipeUi.curvePanel) { Reset-RecipeCurves; return }
         if ($Panel -eq $script:RecipeUi.zonePanel) { Reset-RecipeZones; return }
+        if ($Panel -eq $script:RecipeUi.mixerPanel) { Reset-RecipeMixer; return }
         Reset-RecipeGroupFields $Panel
     } finally { End-UndoGroup $undo 'Reset section' }
 }
@@ -747,7 +808,7 @@ function Add-SectionReset($Panel) {
 
 function Reset-AllAdjustments {
     # Every adjustment of the current photo. The film, paper and mode choices stay as they are.
-    $answer=[Windows.MessageBox]::Show('Reset every slider, checkbox, curve and colour zone of this photo to its original value? The film and paper choice stays.','Reset all adjustments','YesNo','Question')
+    $answer=[Windows.MessageBox]::Show('Reset every slider, checkbox, curve, color mixer and colour zone of this photo to its original value? The film and paper choice stays.','Reset all adjustments','YesNo','Question')
     if ($answer -ne 'Yes') { return }
     Flush-Ranges
     $undo=Begin-UndoGroup
@@ -774,6 +835,8 @@ function Sync-RecipeControls($State) {
         }
         # One grain for all colours: the per-colour grain sizes do not apply to monochrome grain.
         if ($key -in @('g_size_r','g_size_g','g_size_b') -and [bool](Get-FieldValue $State options grain_mono $false)) { $enabled=$false }
+        # The threshold's softness and its brightness switch only act once the threshold itself is above 0.
+        if ($key -in @('h_tsoft','h_tluma') -and [double](Get-FieldValue $State options h_thresh 0) -le 0) { $enabled=$false }
         # Measured grain uses the newer engine's grain model: the sizes become granularity (RMS), the sub-layer switch has
         # no meaning and the grain sharpening exists. Without it these are the original grain controls.
         $perFilm=[bool](Get-FieldValue $State options grain_per_film $false)
@@ -796,6 +859,8 @@ function Sync-RecipeControls($State) {
         }
         $switch=$ui.toggle[$key]
         if ($switch) { $enabled=$enabled -and [bool](Get-FieldValue $State options $switch ($switch -notin $ui.offByDefault)) }
+        # A film that already has no anti-halation layer: nothing to keep, so the box is greyed out and shown unticked (the saved choice stays).
+        if ($key -eq 'antihalation' -and [bool](Read-Member $State 'noAntihalation' $false)) { $enabled=$false; $f.control.IsChecked=$false }
         $f.control.IsEnabled=$enabled
         if ($f.number) { $f.number.IsEnabled=$enabled }
     }
@@ -804,6 +869,7 @@ function Sync-RecipeControls($State) {
     }
     if (!$ui.dragging -and !$ui.stepPending) { $ui.points=Read-CurvePoints; Select-RecipePoint $ui.index }
     Sync-RecipeZone
+    Sync-RecipeMixer
     $d=Read-Member $State 'diagnostics'
     if ($null -eq $d) {
         $ui.measure.Text='Waiting for the preview measurement of the current photo.'
@@ -820,7 +886,7 @@ function Sync-RecipeControls($State) {
 }
 
 function Initialize-RecipeControls($Rail) {
-    $script:RecipeUi=@{channel='rgb';zone='master';index=0;dragging=$false;panels=@();options=@();zoneFields=@();groups=@()}
+    $script:RecipeUi=@{channel='rgb';zone='master';index=0;dragging=$false;panels=@();options=@();zoneFields=@();mixerFields=@();color='red';groups=@()}
     $ui=$script:RecipeUi
     $ui.points=Read-CurvePoints
     $start=$script:Fields.Count
@@ -839,7 +905,7 @@ function Initialize-RecipeControls($Rail) {
     $ui.panels += $prep
     Add-RangeField $prep 'Exposure EV' options prep_exposure -3 3 0 .05
     foreach ($row in @(@('Highlights','prep_highlights',-180,100),@('Shadows','prep_shadows',-100,100),@('Contrast','prep_contrast',-100,100),
-        @('Lift','prep_lift',-100,100),@('Gain','prep_gain',-100,100),@('Color boost','prep_color_boost',-100,100),
+        @('Lift','prep_lift',-100,100),@('Gain','prep_gain',-100,100),@('Black point','prep_black',0,50),@('White point','prep_white',0,50),@('Color boost','prep_color_boost',-100,100),
         @('Saturation','prep_saturation',-100,100),@('Midtone detail','prep_midtone_detail',-100,100),
         @('Shadow detail','prep_shadow_detail',-100,100),@('Highlight detail','prep_highlight_detail',-100,100))) {
         Add-RangeField $prep $row[0] options $row[1] $row[2] $row[3] 0 1
@@ -903,6 +969,9 @@ function Initialize-RecipeControls($Rail) {
         @('Protect range','h_protect',4),@('Boost ramp','h_range',4))) {
         Add-RangeField $halationMore $row[0] options $row[1] 0 $row[2] 1 .05
     }
+    Add-RangeField $halationMore 'Halation threshold' options h_thresh 0 6 0 .05
+    Add-RangeField $halationMore 'Threshold softness' options h_tsoft 0 4 1 .05
+    Add-CheckField $halationMore 'Threshold by overall brightness' options h_tluma $true
     Add-RangeField $film 'Film gamma' options film_gamma .2 3 1 .05
     Add-CheckField $film 'Dye layer coupling (DIR couplers)' options couplers_on $true
     Add-RangeField $film 'Coupler strength' options couplers 0 4 1 .01
@@ -1070,6 +1139,25 @@ function Initialize-RecipeControls($Rail) {
     $ui.panels += $curve
     $ui.curvePanel=$curve
     Initialize-RecipeCurve $curve
+    $mixer=New-WorkspaceSection $Rail 'Color mixer'
+    Enable-SectionDot $mixer 'mixer'
+    $ui.panels += $mixer
+    $ui.mixerPanel=$mixer
+    $ui.mixerBox=New-RecipeSelector $mixer 'Color' @(@('red','Red'),@('orange','Orange'),@('yellow','Yellow'),@('green','Green'),@('aqua','Aqua'),@('blue','Blue'),@('purple','Purple'),@('magenta','Magenta')) {
+        param($source,$e)
+        if ($source.SelectedItem) {
+            if (!$script:Applying) { Flush-Ranges }
+            $script:RecipeUi.color=$source.SelectedItem.Tag
+            Sync-RecipeMixer
+        }
+    }
+    foreach ($row in @(@('Hue','mixHue'),@('Saturation','mixSaturation'),@('Luminance','mixLuminance'))) {
+        Add-RangeField $mixer $row[0] local $row[1] ([double]-100) ([double]100) 0 1 { param($key,$value) Set-RecipeMixer $key $value }
+        $ui.mixerFields += $script:Fields[$script:Fields.Count-1]
+    }
+    $oneColor=Add-PanelButton $mixer 'Reset this color' { param($source,$e) Reset-RecipeMixer $script:RecipeUi.color }
+    $oneColor.ToolTip='Put the three sliders of the chosen color back to 0. "Reset section" does it for every color.'
+    $oneColor.HorizontalAlignment='Left'
     $zones=New-WorkspaceSection $Rail 'Zone grading'
     Enable-SectionDot $zones 'zones'
     $ui.panels += $zones

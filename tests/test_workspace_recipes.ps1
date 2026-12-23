@@ -20,14 +20,15 @@ function Send-Edit($Group,$Key,$Value) {
 function Check([bool]$Condition,[string]$Message) { if (!$Condition) { throw $Message } }
 $script:State=@{photoId='photo-A';canEdit=$true;canGrain=$true;directScan=$false;
     recipe=@{options=@{curves=@{blue=@(@(0,0),@(.4,.6),@(1,1))};
-                         zones=@{shadows=@{hue=230;saturation=.5;luminance=.1}}}};
+                         zones=@{shadows=@{hue=230;saturation=.5;luminance=.1}};
+                         mixer=@{orange=@{hue=10;saturation=0;luminance=-20}}}};
     diagnostics=@{film_low=-4;film_high=5;medium_low=-2;medium_high=2;scene_low=-3;scene_high=3;
                   placed_low=-2;placed_high=2;shadow_pct=2;highlight_pct=4;suggest_shadow=1.5;suggest_highlight=.5}}
 $rail=New-Object Windows.Controls.StackPanel
 $script:Window.Content=$rail
 Initialize-RecipeControls $rail
 & $script:RecipeListener $script:State
-Check ($rail.Children.Count -eq 9) 'Missing prep, film, print, scanner, grading, latitude, curve or zone section.'
+Check ($rail.Children.Count -eq 10) 'Missing prep, film, print, scanner, grading, latitude, curve, color mixer or zone section.'
 Check ($script:RecipeUi.measure.Text.Contains('5.0 EV')) 'Latitude did not display measured film range.'
 Check ($script:RecipeUi.suggest.IsEnabled) 'Available diagnostics should enable suggestions.'
 $script:Applying=$false
@@ -47,6 +48,12 @@ Check ($ui.zoneFields[0].control.Value -eq 230) 'Zone values did not synchronize
 Set-RecipeZone 'luminance' -.3
 $edited=$script:Edits[$script:Edits.Count-1].value['shadows']
 Check ($edited.hue -eq 230 -and $edited.saturation -eq .5 -and $edited.luminance -eq -.3) 'Zone edit overwrote other axes.'
+Select-Value $ui.mixerBox 'orange'
+Check ($ui.mixerFields[0].control.Value -eq 10 -and $ui.mixerFields[2].control.Value -eq -20) 'Color mixer values did not synchronize.'
+Check ($ui.mixerBox.Items[1].Content -ceq 'Orange •' -and $ui.mixerBox.Items[0].Content -ceq 'Red') 'The edited color was not marked in the list.'
+Set-RecipeMixer 'mixSaturation' 15
+$edited=$script:Edits[$script:Edits.Count-1].value['orange']
+Check ($edited.hue -eq 10 -and $edited.saturation -eq 15 -and $edited.luminance -eq -20) 'Color mixer edit overwrote other sliders.'
 $script:State.directScan=$true
 $script:State.recipe.options.grain_on=$false
 $script:State.canGrain=$false  # Lua uses this to describe the grain slider, not all optics.

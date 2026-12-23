@@ -1,0 +1,14 @@
+{
+ "about": "Colour mixer setup. 'centres' = where each colour sits on the hue axis, in degrees (hue = atan2(sqrt(3)(g-b), 2r-g-b); red 0, yellow 60, green 120, blue 240 on a plain scale). 'hue_degrees' = how far the Hue slider turns a colour at 100. Changes take effect the next time the program starts; nothing has to be rebuilt.",
+ "centres": {
+  "red": 0,
+  "orange": 20,
+  "yellow": 55,
+  "green": 95,
+  "aqua": 180,
+  "blue": 230,
+  "purple": 275,
+  "magenta": 320
+ },
+ "hue_degrees": 60
+}

@@ -28,7 +28,7 @@
                             <Path Data="M 8,0 L 16,8 L 8,16 Z" Fill="#8C9096"/>
                         </Canvas>
                         <TextBlock Text="Zilar" Foreground="#E4E4E4" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="0.9.0 beta" Foreground="#A2A2A2" FontSize="12" Margin="8,1,0,0"/>
+                        <TextBlock Text="0.10.0 beta" Foreground="#A2A2A2" FontSize="12" Margin="8,1,0,0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -48,6 +48,8 @@
                             <Grid Name="ReferenceLayer" Background="#1C1C1C" Visibility="Collapsed" IsHitTestVisible="False">
                                 <Image Name="ReferenceImage" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <Image Name="ReferenceImage2" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed"
+                                       Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
                             </Grid>
                             <Border Name="ReferenceLine" Width="1" HorizontalAlignment="Left" Background="White"
                                     Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -61,8 +63,9 @@
                         <StackPanel>
                             <WrapPanel>
                                 <Border BorderBrush="#555555" BorderThickness="1" CornerRadius="3" Margin="0,0,24,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Button Name="Fit" Content="Fit" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Fit to window"/><Button Name="Zoom50" Content="50%" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Half size: processed at full resolution, shown at 50%"/><Button Name="Loupe" Content="100%" Style="{StaticResource SegButton}" BorderThickness="0" ToolTip="Full-size crop"/></StackPanel></Border>
-                                <Border BorderBrush="#555555" BorderThickness="1" CornerRadius="3" Margin="0,0,24,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Button Name="After" Content="Result" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0"/><Button Name="Before" Content="Original" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Photo after LrC basic adjustments"/><Button Name="Split" Content="Split" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0"/><Button Name="Pin" Content="A/B compare" Style="{StaticResource SegButton}" BorderThickness="0" ToolTip="Fix the current result as A, then change the film, paper or settings to compare it with B. Works in the Result view at Fit, with Scopes and masks off." IsEnabled="False"/></StackPanel></Border>
-                                <Button Name="Histogram" Content="Scopes" Style="{StaticResource ToolButton}" Margin="0,0,24,0" ToolTip="Histogram and waveform of the photo you are viewing"/>
+                                <Border BorderBrush="#555555" BorderThickness="1" CornerRadius="3" Margin="0,0,24,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Button Name="After" Content="Result" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0"/><Button Name="Before" Content="Original" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0" ToolTip="Photo after LrC basic adjustments"/><Button Name="Split" Content="Split" Style="{StaticResource SegButton}" BorderThickness="0,0,1,0"/><Button Name="Pin" Content="A/B compare" Style="{StaticResource SegButton}" BorderThickness="0" ToolTip="Fix the current result as A, then change the film, paper or settings to compare it with B. Works in the Result view at Fit, with masks and Clipping off." IsEnabled="False"/><Button Name="Swap" Content="Swap" Style="{StaticResource SegButton}" BorderThickness="0" Visibility="Collapsed" ToolTip="Swap sides: put the pinned photo on the other side"/><Button Name="PinMore" Content="Pin another" Style="{StaticResource SegButton}" BorderThickness="0" Visibility="Collapsed" ToolTip="Also pin the photo you are editing now, to compare with two references"/></StackPanel></Border>
+                                <Button Name="Histogram" Content="Scopes" Style="{StaticResource ToolButton}" Margin="0,0,24,0" ToolTip="Histogram and waveform of the photo you are viewing. With a photo pinned for compare, the pinned one is drawn in too."/>
+                                <Button Name="Clipping" Content="Clipping" Style="{StaticResource ToolButton}" Margin="0,0,24,0" ToolTip="Mark on the photo where it is blown out: red for white, blue for black. Optional: zebra stripes where a single colour channel is at its limit."/>
                                 <Button Name="Refresh" Content="Refresh preview" Style="{StaticResource ToolButton}" Margin="0"/>
                             </WrapPanel>
                         </StackPanel>
@@ -71,35 +74,44 @@
                 <GridSplitter Grid.Column="1" Width="4" Background="#202020" HorizontalAlignment="Stretch" ResizeDirection="Columns"/>
                 <Border Grid.Column="2" Background="#323232">
                   <Grid>
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <!-- Always-visible line with the film and paper of this photo; click opens Film and paper. -->
                     <Border Name="StockBar" Grid.Row="0" Height="34" Background="#2A2A2A" BorderBrush="#444444" BorderThickness="0,0,0,1" Padding="12,0" Cursor="Hand"
                             ToolTip="Open Film and paper. Click again to go back to where you were.">
                         <TextBlock Name="StockBarText" VerticalAlignment="Center" FontSize="13" Foreground="#E4E4E4" TextTrimming="CharacterEllipsis"/>
                     </Border>
                     <StackPanel Name="ResetHost" Grid.Row="1" Background="#323232" Focusable="False"/>
-                    <ScrollViewer Grid.Row="2" Name="RailScroll" Focusable="False" FocusVisualStyle="{x:Null}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- The scope stays in view while the controls below scroll. -->
+                    <Border Name="HistogramPanel" Grid.Row="2" Visibility="Collapsed" Background="#272727" Padding="10,6">
+                        <StackPanel>
+                            <DockPanel LastChildFill="False" Margin="0,0,0,4">
+                                <Button Name="ScopeHist" Content="Histogram" DockPanel.Dock="Left" Margin="0,0,3,0" ToolTip="How many pixels there are at each brightness"/>
+                                <Button Name="ScopeWave" Content="Waveform" DockPanel.Dock="Left" Margin="0" ToolTip="Brightness (0 to 100) against the position in the photo, left to right: shows where the dark and bright parts are"/>
+                                <Button Name="HistLuma" Content="Luma" DockPanel.Dock="Right" Margin="3,0,0,0" ToolTip="Brightness only: shows whether the photo touches black or white"/>
+                                <Button Name="HistRgb" Content="RGB" DockPanel.Dock="Right" Margin="0" ToolTip="Red, green and blue: shows when one colour clips (histogram: grey where all three overlap; waveform: the three side by side)"/>
+                            </DockPanel>
+                            <Image Name="Chart" Stretch="Uniform" MaxHeight="260" RenderOptions.BitmapScalingMode="HighQuality" ToolTip="Left edge = pure black (0), right edge = pure white (100). Film with paper rarely reaches either end, and that is normal. A small triangle in a top corner lights up only when pixels really sit on pure black (left) or pure white (right): light = exposure (brightness, or all three colours), coloured = a single colour channel in a larger area. Faint = nothing clipped. Double-click: widen the panel to this picture's largest size (again: back)."/>
+                        </StackPanel>
+                    </Border>
+                    <ScrollViewer Grid.Row="3" Name="RailScroll" Focusable="False" FocusVisualStyle="{x:Null}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Name="Rail">
-                            <Border Name="HistogramPanel" Visibility="Collapsed" Background="#272727" Padding="10,6">
-                                <StackPanel>
-                                    <DockPanel LastChildFill="False" Margin="0,0,0,4">
-                                        <Button Name="ScopeHist" Content="Histogram" DockPanel.Dock="Left" Margin="0,0,3,0" ToolTip="How many pixels there are at each brightness"/>
-                                        <Button Name="ScopeWave" Content="Waveform" DockPanel.Dock="Left" Margin="0" ToolTip="Brightness (0 to 100) against the position in the photo, left to right: shows where the dark and bright parts are"/>
-                                        <Button Name="HistLuma" Content="Luma" DockPanel.Dock="Right" Margin="3,0,0,0" ToolTip="Brightness only: shows whether the photo touches black or white"/>
-                                        <Button Name="HistRgb" Content="RGB" DockPanel.Dock="Right" Margin="0" ToolTip="Red, green and blue: shows when one colour clips (histogram: grey where all three overlap; waveform: the three side by side)"/>
-                                    </DockPanel>
-                                    <Image Name="Chart" Stretch="Uniform" MaxHeight="260" RenderOptions.BitmapScalingMode="HighQuality" ToolTip="Left edge = pure black (0), right edge = pure white (100). Film with paper rarely reaches either end, and that is normal. A small triangle in a top corner lights up only when pixels really sit on pure black (left) or pure white (right): light = exposure (brightness, or all three colours), coloured = a single colour channel in a larger area. Faint = nothing clipped. Double-click: widen the panel to this picture's largest size (again: back)."/>
-                                </StackPanel>
-                            </Border>
                             <StackPanel Margin="12,0">
                                 <StackPanel Name="CompareTools" Visibility="Collapsed" Margin="0,6">
-                                    <TextBlock Text="Left A · pinned result    Right B · current recipe"/>
+                                    <DockPanel>
+                                        <Button Name="CompareOrient" DockPanel.Dock="Right" Content="Vertical" Style="{StaticResource ToolButton}" Margin="12,0,0,0" ToolTip="Switch the divider between vertical and horizontal"/>
+                                        <TextBlock Name="CompareHint" Text="Left A · pinned result    Right B · current recipe" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
                                     <Slider Name="ComparePosition" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
                                 </StackPanel>
                                 <DockPanel Name="DividerRow" Visibility="Collapsed">
-                                    <TextBlock DockPanel.Dock="Left" Text="Split position" Margin="0,0,12,0"/>
+                                    <TextBlock DockPanel.Dock="Left" Text="Split position" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <Button Name="DividerOrient" DockPanel.Dock="Right" Content="Vertical" Style="{StaticResource ToolButton}" Margin="12,0,0,0" ToolTip="Switch the divider between vertical and horizontal"/>
                                     <Slider Name="Divider" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
                                 </DockPanel>
+                                <StackPanel Name="ClipRow" Orientation="Horizontal" Visibility="Collapsed">
+                                    <Button Name="ClipBlown" Content="Blown white / black" Style="{StaticResource ToolButton}" Margin="0,0,12,0" ToolTip="Red where all three colours are at the top (pure white), blue where all are at the bottom (pure black), like Lightroom"/>
+                                    <Button Name="ClipColour" Content="Saturated colour" Style="{StaticResource ToolButton}" Margin="0" ToolTip="Black and yellow zebra stripes where a single colour channel is at its limit: the colour is saturated so far that it loses detail"/>
+                                </StackPanel>
                                 <Grid Name="RoiRow" Visibility="Collapsed">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <TextBlock Text="Center X" Margin="0,0,7,0"/><Slider Name="RoiX" Grid.Column="1" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True"/>
@@ -108,9 +120,9 @@
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
-                    <Border Grid.Row="2" Height="1" VerticalAlignment="Top" Background="#444444" IsHitTestVisible="False"/>
+                    <Border Grid.Row="3" Height="1" VerticalAlignment="Top" Background="#444444" IsHitTestVisible="False"/>
                     <!-- Export lives at the foot of the panel, on the row of the toolbar. -->
-                    <Border Grid.Row="3" Background="#323232" BorderBrush="#444444" BorderThickness="0,1,0,0" Padding="8,6,8,5">
+                    <Border Grid.Row="4" Background="#323232" BorderBrush="#444444" BorderThickness="0,1,0,0" Padding="8,6,8,5">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <Button Name="Stop" Grid.Column="0" Content="Stop after this item" Margin="0,0,6,0" IsEnabled="False" Visibility="Collapsed"/>

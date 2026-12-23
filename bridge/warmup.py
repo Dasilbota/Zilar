@@ -9,6 +9,12 @@ def prime():
     from bridge import pixel_ops, worker
 
     pixel_ops.prime()
+    from bridge import rust_engine
+    if rust_engine.available():
+        # The Rust engine needs no compiled kernels; building one engine checks the install.
+        sample = np.full((24, 32, 3), .4, np.float32)
+        rust_engine.simulator("kodak_portra_400", "kodak_portra_endura", "{}").process(sample)
+        return
     from bridge import prep
 
     prep.prime()

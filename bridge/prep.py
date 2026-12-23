@@ -18,7 +18,7 @@ import struct
 import numpy as np
 from numba import njit, prange
 
-PREP_KEYS = ("exposure", "highlights", "shadows", "contrast", "lift", "gain", "color_boost",
+PREP_KEYS = ("exposure", "highlights", "shadows", "contrast", "lift", "gain", "black", "white", "color_boost",
              "saturation", "midtone_detail", "shadow_detail", "highlight_detail")
 FAST_SPACES = ("sRGB", "Display P3", "ProPhoto RGB")
 
@@ -55,12 +55,15 @@ def tone_lut(highlights, shadows):
     return lut
 
 
-def affine(lift, gain):
+def affine(lift, gain, black=0.0, white=0.0):
     top = 1.0 / max(10.0 ** (gain / 100.0), _MIN_TOP)
     lifted = min(2.0 * (lift / 100.0), _MAX_LIFT)
     bottom = min(lifted / (lifted - 1.0), top + _TOP_OFFSET)
     span = top - bottom
-    return 1.0 / span, -bottom / span
+    scale, offset = 1.0 / span, -bottom / span
+    # Black and white point: the same stretch as in the result grading (value / 200 from each end), but before the film.
+    low, high = black / 200.0, 1.0 - white / 200.0
+    return scale / (high - low), (offset - low) / (high - low)
 
 
 # --------------------------------------------------------------------------- pixel math
@@ -339,7 +342,7 @@ def apply(rgb, prep, space):
     base = base_luma(luma)
     del luma
     lut = tone_lut(values.get("highlights", 0.0), values.get("shadows", 0.0))
-    scale, offset = affine(values.get("lift", 0.0), values.get("gain", 0.0))
+    scale, offset = affine(values.get("lift", 0.0), values.get("gain", 0.0), values.get("black", 0.0), values.get("white", 0.0))
     contrast = 1.5 ** (values.get("contrast", 0.0) / 100.0)
     settings = (values.get("midtone_detail", 0.0), values.get("color_boost", 0.0),
                 values.get("saturation", 0.0), values.get("shadow_detail", 0.0),

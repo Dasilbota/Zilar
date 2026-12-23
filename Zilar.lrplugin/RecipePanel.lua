@@ -47,6 +47,7 @@ function Panel.match(p, lists, options, preferPaper)
     p.filmItems, p.film, p.paperItems, p.paper = films, film.value, papers, paper.value
     p.devTimes = film.devTimes
     p.filmBw = film.channel == "bw"
+    p.noAntihalation = film.noAntihalation == true
     p.forcedScan = film.type == "positive" or #papers == 0
     p.directScan = p.forcedScan or options.scan == true
     p.stockHint = p.forcedScan and (film.type == "positive" and "Positive: direct scan" or "No compatible paper, using direct film scan")

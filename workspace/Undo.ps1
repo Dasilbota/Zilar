@@ -24,6 +24,10 @@ function Get-UndoDefault([string]$Group,[string]$Key) {
         $all=@{}; foreach ($name in 'master','shadows','midtones','highlights') { $all[$name]=@{hue=0.0;saturation=0.0;luminance=0.0} }
         return $all
     }
+    if ($Group -eq 'options' -and $Key -eq 'mixer') {
+        $all=@{}; foreach ($name in $script:MixerColors) { $all[$name]=@{hue=0.0;saturation=0.0;luminance=0.0} }
+        return $all
+    }
     $field=@($script:Fields | Where-Object { $_.group -eq $Group -and $_.key -eq $Key } | Select-Object -First 1)
     if ($field.Count -and $field[0]) { return $field[0].default }
     return $null
@@ -31,6 +35,7 @@ function Get-UndoDefault([string]$Group,[string]$Key) {
 function Get-UndoLabel([string]$Group,[string]$Key) {
     if ($Group -eq 'options' -and $Key -eq 'curves') { return 'Curves' }
     if ($Group -eq 'options' -and $Key -eq 'zones') { return 'Zone grading' }
+    if ($Group -eq 'options' -and $Key -eq 'mixer') { return 'Color mixer' }
     if ($Group -eq 'recipe' -and $Key -eq 'film') { return 'Film' }
     if ($Group -eq 'recipe' -and $Key -eq 'paper') { return 'Paper' }
     $field=@($script:Fields | Where-Object { $_.group -eq $Group -and $_.key -eq $Key } | Select-Object -First 1)
@@ -66,6 +71,8 @@ function Note-UndoEdit([string]$Group,[string]$Key,$Value,[bool]$Draft) {
     $script:UndoOpen.Remove($name)
     if (Test-SameUndoValue $old $Value) { return }
     $change=@{group=$Group;key=$Key;old=$old;new=$Value}
+    # Changing the film also moves the paper (the film's recommended one). Keep the paper that was selected so Undo can put it back.
+    if ($Group -ceq 'recipe' -and $Key -ceq 'film') { $change.paperBefore=Get-FieldValue $script:State 'recipe' 'paper' '' }
     if ($null -ne $script:UndoGroup) {
         $same=@($script:UndoGroup | Where-Object { $_.group -ceq $Group -and $_.key -ceq $Key })
         if ($same.Count) { $same[0].new=$Value } else { [void]$script:UndoGroup.Add($change) }
@@ -99,7 +106,10 @@ function Invoke-Undo([bool]$Redo=$false) {
     if (!$Redo) { [array]::Reverse($changes) }
     $script:UndoReplaying=$true
     try {
-        foreach ($change in $changes) { Send-Edit $change.group $change.key $(if ($Redo) { $change.new } else { $change.old }) }
+        foreach ($change in $changes) {
+            Send-Edit $change.group $change.key $(if ($Redo) { $change.new } else { $change.old })
+            if (!$Redo -and $change.paperBefore) { Send-Edit 'recipe' 'paper' $change.paperBefore }
+        }
     } finally { $script:UndoReplaying=$false }
     [void]$to.Add($step)
     if ($Redo) { Show-Notice ('Redo: '+$step.label) } else { Show-Notice ('Undo: '+$step.label) }

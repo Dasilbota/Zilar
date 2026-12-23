@@ -86,8 +86,14 @@ function Inspector:view(photo, recipe, inspection, width, height, version, curre
     local args={"inspect","--before",self.data.original,"--after",self.data.after,"--mode",inspection.mode,"--tone",inspection.tone or "off","--hist",inspection.hist or "rgb","--scope",inspection.scope or "histogram",
         "--prep-json",prepJson(recipe.options),
         "--halation-json",inspection.tone=="halation" and Json.encode({film=recipe.film,paper=recipe.paper,options=recipe.options}) or "{}",
-        "--position",tostring(inspection.divider),"--box",box,"--output",output,"--histogram",hist}
+        "--position",tostring(inspection.divider),"--orient",inspection.orient=="h" and "h" or "v","--box",box,"--output",output,"--histogram",hist}
     if self.data.info then args[#args+1]="--info";args[#args+1]=self.data.info end
+    if inspection.clip==true then args[#args+1]="--clip-blown" end
+    if inspection.clipColour==true then args[#args+1]="--clip-colour" end
+    for _,key in ipairs({"reference","reference2"}) do
+        local pinned=inspection[key]
+        if type(pinned)=="string" and pinned~="" and LrFileUtils.exists(pinned) then args[#args+1]="--reference";args[#args+1]=pinned end
+    end
     if half then args[#args+1]="--scale";args[#args+1]="0.5" end
     local ok,why=LrTasks.pcall(Worker.request,self.session,args,150)
     if not ok or not current() then

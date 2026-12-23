@@ -1,0 +1,12 @@
+[package]
+name = "zilar-stocks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+precision-f64 = ["spektrafilm-core/precision-f64"]
+
+[dependencies]
+spektrafilm-core.workspace = true
+serde_json.workspace = true

@@ -23,7 +23,7 @@ class BridgeImportTest(unittest.TestCase):
             source = folder / "source.tif"
             tifffile.imwrite(source, np.full((480, 512, 3), 32000, dtype=np.uint16), photometric="rgb")
             args = ["render", "--input", str(source), "--film", "kodak_portra_400", "--paper", "auto"]
-            env = {**os.environ, "NUMBA_DEBUG_CACHE": "1"}
+            env = {**os.environ, "NUMBA_DEBUG_CACHE": "1", "ZILAR_ENGINE": "python"}
             for index, (entry, cwd) in enumerate((
                 ([str(ROOT / "bridge" / "worker.py")], folder), (["-m", "bridge.worker"], ROOT)
             )):

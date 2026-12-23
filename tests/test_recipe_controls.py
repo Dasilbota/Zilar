@@ -133,6 +133,23 @@ class EachControlReachesTheEngine(unittest.TestCase):
         self.assertTrue(g.active)
         self.assertAlmostEqual(g.blur, base.blur*2)
 
+    def test_halation_threshold_keys_are_accepted_and_limited(self):
+        # Only the Rust engine acts on them; the Python engine keeps the film as it is.
+        self.assertEqual(Physical().h_thresh, 0)
+        self.assertEqual(Physical().h_tsoft, 1)
+        self.assertEqual(PHYSICAL_LIMITS["h_thresh"], (0, 6))
+        self.assertEqual(PHYSICAL_LIMITS["h_tsoft"], (0, 4))
+        self.assertIn("h_thresh", SPATIAL_FIELDS)
+        self.assertIs(Physical().h_tluma, True)
+        self.assertIn("h_tluma", SPATIAL_FIELDS)
+        self.assertIs(parse_recipe({"h_tluma": False})[0].h_tluma, False)
+        self.assertEqual(parse_recipe({"h_thresh": 6})[0].h_thresh, 6)
+        with self.assertRaises(ValueError):
+            parse_recipe({"h_thresh": 99})
+        base = make_params(FILM, PAPER, Physical()).film_render.halation
+        h = make_params(FILM, PAPER, Physical(h_thresh=1.5, h_tsoft=2)).film_render.halation
+        self.assertEqual(h.halation_strength, base.halation_strength)
+
     def test_advanced_halation_multiplies_what_the_stock_preset_chose(self):
         for film in (FILM, "fujifilm_pro_400h"):
             base = make_params(film, PAPER, Physical()).film_render.halation

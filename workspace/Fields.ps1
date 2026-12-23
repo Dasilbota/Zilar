@@ -151,6 +151,13 @@ function Update-SectionDots($State) {
                         if ($zone) { foreach ($key in 'hue','saturation','luminance') { if ([Math]::Abs([double](Read-Member $zone $key 0)) -gt 1e-9) { $edited=$true } } }
                     }
                 }
+                'mixer' {
+                    $mixer=Get-FieldValue $State 'options' 'mixer' @{}
+                    foreach ($name in 'red','orange','yellow','green','aqua','blue','purple','magenta') {
+                        $color=Read-Member $mixer $name
+                        if ($color) { foreach ($key in 'hue','saturation','luminance') { if ([Math]::Abs([double](Read-Member $color $key 0)) -gt 1e-9) { $edited=$true } } }
+                    }
+                }
                 default {
                     if ($null -eq $entry.fields) {
                         $entry.fields=@($script:Fields | Where-Object { $_.group -ne 'local' -and (Get-SectionBody $_.parent) -eq $entry.body })

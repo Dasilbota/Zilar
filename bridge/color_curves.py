@@ -6,7 +6,10 @@ red at both ends, so the curve is periodic). For Lum vs Sat x is the brightness 
 The line between points is smooth (monotonic cubic, no overshoot), not straight like the tone curves.
 """
 
+import functools
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 
@@ -74,8 +77,53 @@ def is_identity(points):
     return all(y == 0.5 for _, y in points)
 
 
-def tables(curves):
-    """Lookup tables (4, SIZE + 1) and the on/off flags of the four colour curves."""
+# The colour mixer: eight colours, each with Hue, Saturation and Luminance sliders from -100 to 100. It feeds the same
+# tables as the colour curves: between the eight colour centres the effect follows a smooth curve (no overshoot), so
+# moving one colour also gently moves its neighbours. The mixer and the curves add up.
+MIXER_COLORS = ("red", "orange", "yellow", "green", "aqua", "blue", "purple", "magenta")
+MIXER_FIELDS = ("hue", "saturation", "luminance")       # the index of each is the colour curve it adds to: 0, 1, 2
+_DEFAULT_SETUP = {"centres": (0, 20, 55, 95, 180, 230, 275, 320), "hue_degrees": 60.0}
+
+
+@functools.lru_cache(maxsize=1)
+def mixer_setup():
+    """Where each colour sits on the hue axis and how far Hue turns it at 100, from assets/mixer.json.
+
+    Same defaults as the Rust engine. A missing or damaged file gives the defaults and never stops the program."""
+    try:
+        data = json.loads((Path(__file__).resolve().parent.parent / "assets" / "mixer.json").read_text(encoding="utf-8"))
+        centres = tuple(float(data["centres"][color]) for color in MIXER_COLORS)
+        hue = float(data["hue_degrees"])
+        if centres[0] == 0 and all(b > a for a, b in zip(centres, centres[1:])) and centres[-1] < 360 and 1 <= hue <= 90:
+            return {"centres": centres, "hue_degrees": hue}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return dict(_DEFAULT_SETUP)
+
+
+def mixer_tables(mixer, luts, on, setup=None):
+    """Add the mixer's three tables to the Hue vs Hue / Sat / Lum ones."""
+    setup = setup or mixer_setup()
+    grid = np.linspace(0.0, 1.0, SIZE + 1)
+    for i, field in enumerate(MIXER_FIELDS):
+        values = [float(mixer.get(color, {}).get(field, 0.0)) for color in MIXER_COLORS]
+        if not any(values):
+            continue
+        scale = 1.0 / 2.0 / 100.0
+        points = [(c / 360.0, 0.5 + v * scale) for c, v in zip(setup["centres"], values)]
+        points.append((1.0, points[0][1]))
+        y = smooth(points, True, grid)
+        if i == 0:
+            luts[0] = luts[0] + (y - 0.5) * 2 * math.radians(setup["hue_degrees"])
+        elif i == 1:
+            luts[1] = luts[1] * np.maximum(1.0 + (y - 0.5) * 2, 0.0)
+        else:
+            luts[2] = luts[2] + (y - 0.5) * 2 * LIGHT_RANGE
+        on[i] = 1
+
+
+def tables(curves, mixer=None, setup=None):
+    """Lookup tables (4, SIZE + 1) and the on/off flags of the four colour curves (and the colour mixer)."""
     luts = np.zeros((4, SIZE + 1), np.float64)
     on = np.zeros(4, np.int32)
     grid = np.linspace(0.0, 1.0, SIZE + 1)
@@ -92,6 +140,8 @@ def tables(curves):
             luts[i] = (y - 0.5) * 2 * LIGHT_RANGE
         else:
             luts[i] = np.maximum(1.0 + (y - 0.5) * 2, 0.0)
+    if mixer:
+        mixer_tables(mixer, luts, on, setup)
     return luts, on
 
 

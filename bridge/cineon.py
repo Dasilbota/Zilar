@@ -22,7 +22,7 @@ def encode_linear(linear):
     return np.clip((685 + 300 * np.log10(np.maximum(linear, 0)*(1-black) + black)) / 1023, 0, 1)
 
 
-def density_reader(film):
+def density_tables(film):
     paper = load_profile("kodak_portra_endura")
     dye = np.asarray(film.data.channel_density)
     valid = np.isfinite(dye).all(axis=1) & np.isfinite(film.data.base_density)
@@ -33,6 +33,11 @@ def density_reader(film):
     if np.any(sums<=0):
         raise ValueError("Film has no usable spectral printing density.")
     weights /= sums
+    return dye, weights
+
+
+def density_reader(film):
+    dye, weights = density_tables(film)
 
     def read(cmy):
         flat = cmy.reshape(-1,3)
@@ -70,7 +75,7 @@ def fit_matrix(params):
     return np.linalg.solve(system,np.vstack([eye.T @ targets,np.ones(3)]))[:3]
 
 
-def build_renderer(params):
+def build_renderer(params, tables_only=False):
     """Calibrate the stock once for repeated photographs using the same settings."""
     if params.film.info.type != "negative":
         raise ValueError("Cineon DI requires a negative film.")
@@ -94,6 +99,12 @@ def build_renderer(params):
     matrix=fit_matrix(params) if params.film.info.channel_model != "bw" else np.eye(3)
     abscissas=np.maximum.accumulate(wedge_density.astype(np.float64),axis=0)+np.arange(len(stops))[:,None]*1e-10
     floor=10**positive_log[0]
+    if tables_only:
+        dye, weights = density_tables(params.film)
+        return dict(dye=np.ascontiguousarray(dye, np.float64), weights=np.ascontiguousarray(weights, np.float64),
+                    abscissas=np.ascontiguousarray(abscissas, np.float64),
+                    positive_log=np.ascontiguousarray(np.repeat(positive_log[:,None], 3, axis=1), np.float64), floor=float(floor),
+                    matrix=np.ascontiguousarray(matrix, np.float64))
     pipeline=SimulationPipeline(params)
 
     def render_frame(rgb):

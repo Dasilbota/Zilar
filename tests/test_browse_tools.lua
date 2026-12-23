@@ -56,6 +56,22 @@ strip:update(photos,1,1)
 rows=strip:snapshot()
 assert(rows[1].index==19 and #rows==2 and not strip.forward)
 strip:setSlots(9);strip:update(photos,1)
+-- A refresh reloads the photo being edited only; the neighbours keep their thumbnails (Lightroom may answer white while it exports).
+do
+    local fresh=Strip.new({}, {stage=function(_,leaf) return leaf end},function() end)
+    local requests={}
+    local list={}
+    for i=1,5 do
+        list[i]={localIdentifier=100+i,requestJpegThumbnail=function(_,_,_,cb) requests[i]=(requests[i] or 0)+1;return {} end}
+    end
+    fresh:update(list,3)
+    for i=1,5 do assert(requests[i]==1) end
+    fresh.entries["102"].path="kept-102";fresh.entries["103"].path="old-103"
+    fresh:update(list,3,nil,true)
+    assert(requests[3]==2 and fresh.entries["103"].path==nil,"the edited photo is reloaded")
+    for _,i in ipairs{1,2,4,5} do assert(requests[i]==1,"neighbour "..i.." must not be requested again") end
+    assert(fresh.entries["102"].path=="kept-102" and not deleted["kept-102"])
+end
 strip.closed=true
 pending[20]("JPEG");assert(files==1)
 print("Passed visible-page thumbnail loading, late callbacks, paging, and empty selection.")

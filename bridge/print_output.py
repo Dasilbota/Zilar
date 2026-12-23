@@ -554,6 +554,8 @@ def publish(destination, image, args, second=None, *, printed=True):
                 options["quality"] = max(args.quality, 96) if is_proof else args.quality
                 if is_proof:
                     options["subsampling"] = 0
+            elif is_proof:
+                options["compress_level"] = 1   # the display copy is read once from local disk: the pixels are the same, it is written faster
             if png16:
                 write_png16(partial, data, profile)
             else:

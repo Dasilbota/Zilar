@@ -1,16 +1,19 @@
-﻿ZILAR 0.9.0 (beta) - film simulation workspace for Lightroom Classic (Windows)
+﻿ZILAR 0.10.0 (beta) - film simulation workspace for Lightroom Classic (Windows)
 ======================================================================
 
 Zilar is a fork of Spektrafilm LrC-Exp (v0.6.0, by ainepadma), powered by the
-spektrafilm engine (Andrea Volpato). Film profiles and the Prep stage from Negs.
-Full credits: NOTICE.md.
+spektrafilm engine (Andrea Volpato) and its Rust port (spektrafilm-rs, by turbasvin).
+Film profiles and the Prep stage from Negs. Full credits: NOTICE.md.
 
 Highlights
   - English interface
+  - Rust engine (graphics card or processor), with the Python engine as a fallback
   - 27 extra films from Negs (names start with "N-")
   - Black-and-white films (Double-X 5222, Tri-X 7266) with a development time control
   - Prep section (Exposure, Highlights, Shadows, Contrast, Lift, Gain, Color boost, Saturation, Midtone, Shadow and Highlight detail)
-  - Film and paper search, favorites, recipes as files, 50% zoom, per-photo settings file
+  - Film and paper search, previous/next arrows, favorites, recipes as files, 50% zoom, per-photo settings file
+  - Colour mixer (eight colours), Prep black and white points, halation threshold
+  - A/B compare with swap and a second pinned photo, draggable vertical or horizontal divider, clipping marks
 
 INSTALL
 -------
@@ -19,6 +22,9 @@ INSTALL
    and do not move it afterwards.
 2. Double-click "Install.bat" and wait for it to finish (internet required, can take
    several minutes). At the end it prints the path of the plugin folder.
+   The package contains the compiled Rust engine. If it does not match the sources
+   next to it, Install.bat builds it (15-30 minutes; it downloads Rust and the C++
+   build tools and removes them again).
    - If Windows says "Windows protected your PC", click "More info" and then
      "Run anyway". If that option is missing: right-click the original zip >
      Properties > tick "Unblock" > OK, then extract again.

@@ -140,7 +140,7 @@ end
 local groups = {
     {label="Film, paper and scan", top={"film","paper"}, opts={"scan"}},
     {label="Film exposure and enlarger", opts={"film_ev","dev_time","print_ev","print_comp","yellow","magenta","preflash","preflash_y","preflash_m","prep_exposure","prep_highlights","prep_shadows",
-        "prep_contrast","prep_lift","prep_gain","prep_color_boost","prep_saturation","prep_midtone_detail","prep_shadow_detail","prep_highlight_detail",
+        "prep_contrast","prep_lift","prep_gain","prep_black","prep_white","prep_color_boost","prep_saturation","prep_midtone_detail","prep_shadow_detail","prep_highlight_detail",
         "pd_on", "pd_family", "pd_strength", "pd_scale", "pd_warmth", "pd_core_i", "pd_core_s", "pd_halo_i",
         "pd_halo_s", "pd_bloom_i", "pd_bloom_s", "pc_on", "pc_gamma", "pc_fast", "pc_slow", "pc_red", "pc_green",
         "pc_blue", "pc_exhaust"}},
@@ -149,10 +149,10 @@ local groups = {
         "glare_rough", "glare_blur", "film_gamma", "grain_sublayers", "g_size_r", "g_size_g", "g_size_b", "g_layer_1",
         "g_layer_2", "g_layer_3", "g_dmin", "g_nonuni", "g_blur", "g_cloud", "g_micro_sigma", "g_micro_clump", "g_usm_sigma", "g_usm_amount",
         "h_scatter_size", "h_halo_size", "h_core", "h_tail", "h_tailw", "h_str_r", "h_str_g", "h_str_b", "h_sigma",
-        "h_decay", "h_protect", "h_range", "cd_on", "cd_family", "cd_strength", "cd_scale", "cd_warmth", "cd_core_i",
+        "h_decay", "h_protect", "h_range", "h_thresh", "h_tsoft", "h_tluma", "cd_on", "cd_family", "cd_strength", "cd_scale", "cd_warmth", "cd_core_i",
         "cd_core_s", "cd_halo_i", "cd_halo_s", "cd_bloom_i", "cd_bloom_s"}},
     {label="Post-print grading and scene placement", opts={"exposure","contrast","brightness","saturation","highlights",
-        "shadows","black","white","curves","zones","highlight_pull","shadow_pull",
+        "shadows","black","white","curves","zones","mixer","highlight_pull","shadow_pull",
         "sc_blur", "sc_white_on", "sc_white", "sc_black_on", "sc_black", "sc_unsharp_sigma", "sc_unsharp_amount"}},
     {label="Result look and simulation mode", top={"printing","mode"}},
 }

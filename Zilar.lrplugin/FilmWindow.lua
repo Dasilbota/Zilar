@@ -16,6 +16,16 @@ local function module(name) return dofile(child(_PLUGIN.path,name..".lua")) end
 local Json = require "Json"
 local Worker = require "WorkerSession"
 local ExportInputs = require "ExportInputs"
+
+-- What rendered the last frame (the worker writes it): " · GPU", " · CPU", or nothing when unknown.
+local function processorLabel()
+    local ok, label = LrTasks.pcall(function()
+        local path = LrPathUtils.child(LrPathUtils.child(LrPathUtils.parent(_PLUGIN.path), ".runtime"), "processor-status.json")
+        local status = Json.decode(LrFileUtils.readFile(path))
+        return type(status) == "table" and type(status.using) == "string" and status.using or nil
+    end)
+    return ok and label and label ~= "" and (" · " .. label) or ""
+end
 local Settings = module("ExportSettings")
 local Render, Printing, Panel = module("Render"),module("Printing"),module("RecipePanel")
 local PhotoRecipes, Workspace = module("PhotoRecipes"),module("WorkspaceSession")
@@ -47,7 +57,7 @@ local function runEditor(context, ws)
     local queue = {}
     local state = {revision=0,inputVersion=0,dirty=true,busy=false,closed=false,
         width=1600,height=1000,selection={},candidates={},index=0,previews={},options={},
-        inspection={enabled=false,mode="after",zoom="fit",divider=50,x=50,y=50,tone="off",hist="rgb",scope="histogram"}}
+        inspection={enabled=false,mode="after",zoom="fit",divider=50,orient="v",x=50,y=50,tone="off",hist="rgb",scope="histogram"}}
     local function status(text)
         if not state.closed then p.status=text;state.dirty=true end
     end
@@ -90,6 +100,11 @@ local function runEditor(context, ws)
         return {film=p.film, paper=p.paper, mode=p.mode, options=Json.clone(state.options),
                 printing=Printing.snapshot(p)}
     end
+    -- A photo that has no saved settings starts from the settings the window opened with, not from whatever
+    -- the previous photo was left at.
+    local function baseRecipe()
+        return store.defaults or getRecipe()
+    end
     local function pairOptions(printing, mate, second)
         printing.pairFilm, printing.pairPaper = second.film, second.paper
         printing.pairRecipe = second.options or {}
@@ -102,7 +117,7 @@ local function runEditor(context, ws)
         if not force and samePhoto(photo, state.controlsPhoto) then return end
         state.restoring = true
         if photo then
-            local recipe = store:get(photo, getRecipe())
+            local recipe = store:get(photo, baseRecipe())
             p.category, p.film, p.paper = "all", recipe.film, recipe.paper
             p.mode, state.options = recipe.mode or "full", Json.clone(recipe.options or {})
             Printing.restore(p, recipe.printing or {})
@@ -188,12 +203,12 @@ local function runEditor(context, ws)
         local mate = p.pair and state.candidates[state.index+1] or nil
         if p.pair and p.format == "di" then setPicture(nil); status("Cineon intermediate does not support half-frame pairing."); return end
         if p.pair and not mate then setPicture(nil); status("Half-frame pairing needs the next photo."); return end
-        if mate then pairOptions(printing, mate, Panel.forRender(store:get(mate, recipe),lists)) end
+        if mate then pairOptions(printing, mate, Panel.forRender(store:get(mate, baseRecipe()),lists)) end
         local mateEdit = mate and mate:getRawMetadata("lastEditTime")
         local signature = Json.encode({recipe=recipe, print=printing, format=p.format,width=width,height=height})
         local edited = photo:getRawMetadata("lastEditTime")
         if state.closed or revision ~= state.revision then return end
-        local ready = mode == "fast-color" and "HD preview · Fast color" or "HD preview · Full simulation"
+        local ready = mode == "fast-color" and "HD preview · Fast color" or "HD preview · Full simulation"..processorLabel()
         if p.format == "di" then ready = "Cineon log preview · negative scan, no paper, rebate or date back overlay" end
         if draft then ready="Quick view · HD preview renders when you stop adjusting" end
         for i, entry in ipairs(state.previews) do
@@ -252,10 +267,9 @@ local function runEditor(context, ws)
             setPicture(path, photo, mate)
             state.measurements = measurements
             status(ready)
-            -- The thumbnail Lightroom hands out for the photo the window opened on can come back white (it is being
-            -- exported at the same time). Once its preview is up, make that one thumbnail from the exported image.
-            state.launchPhoto = state.launchPhoto or photo
-            if samePhoto(photo, state.launchPhoto) and samePhoto(state.cachedPhoto, photo) and state.input then
+            -- The thumbnail Lightroom hands out for the photo being previewed can come back white (it is being exported
+            -- at the same time, and again on every Refresh). Once its preview is up, make that thumbnail from the exported image.
+            if samePhoto(state.cachedPhoto, photo) and state.input then
                 local source, id = state.input, tostring(photo.localIdentifier)
                 LrTasks.startAsyncTask(function()
                     local small = child(session, "strip-" .. id .. ".jpg")
@@ -350,7 +364,7 @@ local function runEditor(context, ws)
         local pair = p.pair
         if pair and #state.selection == 1 then photos = {current, state.candidates[state.index+1]} end
         if pair and p.format == "di" then status("Cineon intermediate does not support half-frame pairing."); return end
-        local defaultRecipe, folder = getRecipe(), p.folder
+        local defaultRecipe, folder = baseRecipe(), p.folder
         local size = tonumber(p.edge)
         if not size or size < 0 or size > 65535 or size ~= math.floor(size) then
             status("Enter a whole-number long edge from 0 to 65535 (0 = original size)."); return
@@ -497,7 +511,7 @@ local function runEditor(context, ws)
             filmItems=lists.film,paperItems=p.paperItems[1] and p.paperItems,categories=Panel.categories(lists),
             recipe=getRecipe(),export=output(),presets=presetNames(presets),filmPresets=presetNames(filmPresets),diagnostics=state.measurements,
             results=state.results,thumbs=strip.items[1] and strip:snapshot(),stockHint=p.stockHint,forcedScan=p.forcedScan,
-            devTimes=p.devTimes,filmBw=p.filmBw,directScan=p.directScan,canScan=p.canScan,canPaper=p.canPaper,canGrain=p.canGrain,canEdit=p.canEdit,
+            devTimes=p.devTimes,filmBw=p.filmBw,noAntihalation=p.noAntihalation,directScan=p.directScan,canScan=p.canScan,canPaper=p.canPaper,canGrain=p.canGrain,canEdit=p.canEdit,
             canExport=p.canExport,canRefresh=p.canRefresh,canStop=p.canStop,canPrevious=p.canPrevious,
             canNext=p.canNext,canBackPage=strip.back,canNextPage=strip.forward,exportTitle=p.exportTitle})
     end
@@ -558,7 +572,7 @@ local function runEditor(context, ws)
         if not next(selected) then status("Select the setting groups to apply.");return end
         for _,photo in ipairs(batch and state.selection or {current}) do
             if not batch or not samePhoto(photo,current) then
-                store:set(photo,PhotoRecipes.merge(store:get(photo,store.defaults or getRecipe()),source,selected))
+                store:set(photo,PhotoRecipes.merge(store:get(photo,baseRecipe()),source,selected))
                 count=count+1
             end
         end
@@ -682,7 +696,7 @@ local function runEditor(context, ws)
         elseif kind=="inspect" then
             local nextView=Json.clone(state.inspection)
             nextView.enabled=a.enabled~=false
-            for _,key in ipairs({"mode","zoom","divider","x","y","tone","hist","scope"}) do
+            for _,key in ipairs({"mode","zoom","divider","orient","x","y","tone","hist","scope","reference","reference2","clip","clipColour"}) do
                 if a[key]~=nil then nextView[key]=a[key] end
             end
             state.inspection=nextView
