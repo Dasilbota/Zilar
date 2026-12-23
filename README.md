@@ -65,7 +65,7 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 
 ![The luma waveform at the top of the right-hand column, next to the photo it measures](docs/images/waveform.jpg)
 
-**Speed**
+**Rendering engine**
 - The Rust engine renders on the graphics card (wgpu) or on the processor, and the panel lets you choose Automatic, GPU or CPU. It remembers the last film simulation, so repeating a render with the same film settings is quick.
 - Display P3 and ProPhoto RGB output, Cineon and the halation and Prep masks also run in the Rust engine.
 
@@ -83,10 +83,6 @@ Pick a film and a paper, then shape the look: grain, halation, curves, frames. T
 If you downloaded the source code instead of the release package, `Install.bat` downloads Python and the libraries (needs internet; behind a proxy, run `.\scripts\setup.ps1 -Proxy http://127.0.0.1:PORT` in PowerShell instead), and the Rust engine has to be built from `rust-src`.
 
 The first export may take longer while the engine warms up. The workspace uses Windows PowerShell 5.1 and WPF, which come with Windows.
-
-### A word about speed
-
-The Rust engine is faster than the Python one, and a graphics card helps further. While you drag a slider you get a quick preview, and the full-quality one follows when you let go. The first render of a session takes longer while the engine warms up.
 
 ## License
 
